@@ -1202,6 +1202,7 @@
             <div class="brand-row">
                 <span class="brand">Pelada do Faraó</span>
                 <span class="trust-pill">Algoritmo Aberto &amp; Auditável</span>
+                <span class="trust-pill" id="webmcpBadge" style="display:none; color:#38BDF8; background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.4);">WebMCP Ativo</span>
             </div>
             <h1>Sorteio de Times</h1>
             <p class="subtitle">
@@ -1244,13 +1245,15 @@
 
                     <!-- PASSO 1: COLAR LISTA DO WHATSAPP -->
                     <div class="step-pane active" id="stepPane1">
-                        <div class="label-row">
-                            <label class="section-label" for="whatsappInput">Cole a mensagem da lista do grupo</label>
-                            <button type="button" class="mini-btn" id="loadWhatsappSampleBtn">Exemplo WhatsApp</button>
-                        </div>
-                        <textarea id="whatsappInput" placeholder="Cole aqui a mensagem inteira do WhatsApp...&#10;&#10;Ex:&#10;⚽ PELADA DO FARAÓ - QUINTA 20H&#10;1. Breno ✅&#10;2. João (pago)&#10;3. Pedro&#10;...&#10;Lista de espera:&#10;1. Carlos"></textarea>
-                        <div id="step1Error" class="error-msg">Não encontramos nomes suficientes. Cole a lista numerada do WhatsApp (mínimo 4 atletas).</div>
-                        <button type="button" class="primary-btn" id="parseWhatsappBtn">Identificar Confirmados &rarr;</button>
+                        <form id="whatsappForm" toolname="parse_whatsapp_list_form" tooldescription="Lê a Ata Oficial copiada do WhatsApp da Pelada do Faraó, identifica os jogadores confirmados (✅) e separa os não confirmados (❌)." toolautosubmit>
+                            <div class="label-row">
+                                <label class="section-label" for="whatsappInput">Cole a mensagem da lista do grupo</label>
+                                <button type="button" class="mini-btn" id="loadWhatsappSampleBtn">Exemplo WhatsApp</button>
+                            </div>
+                            <textarea id="whatsappInput" name="whatsappMessage" required toolparamdescription="Texto completo da Ata Oficial ou lista de jogadores copiada do WhatsApp." placeholder="Cole aqui a mensagem inteira do WhatsApp...&#10;&#10;Ex:&#10;⚽ PELADA DO FARAÓ - QUINTA 20H&#10;1. Breno ✅&#10;2. João (pago)&#10;3. Pedro&#10;...&#10;Lista de espera:&#10;1. Carlos"></textarea>
+                            <div id="step1Error" class="error-msg">Não encontramos nomes suficientes. Cole a lista numerada do WhatsApp (mínimo 4 atletas).</div>
+                            <button type="submit" class="primary-btn" id="parseWhatsappBtn">Identificar Confirmados &rarr;</button>
+                        </form>
                     </div>
 
                     <!-- PASSO 2: CONFIRMAR ATLETAS -->
@@ -1321,42 +1324,44 @@
                 <!-- FLUXO 2: LISTA PRONTA (CSV: NOME, NÍVEL, POSIÇÃO)         -->
                 <!-- ========================================================= -->
                 <div id="csvFlow" style="display: none;">
-                    <span class="section-label">1. Modalidade do Sorteio</span>
-                    <div class="mode-selector" role="tablist">
-                        <button type="button" class="mode-btn active" data-mode="poll">
-                            Enquete (4 Opções)
-                            <span class="mode-sub">4 cenários p/ votar</span>
-                        </button>
-                        <button type="button" class="mode-btn" data-mode="direct">
-                            Sorteio Direto
-                            <span class="mode-sub">1 opção (pos + nível)</span>
-                        </button>
-                    </div>
-                    <div class="mode-desc" id="modeDescCsv">
-                        Gera <strong>4 opções equilibradas (A, B, C, D)</strong> evitando repetir a mesma dupla em mais de 2 opções.
-                    </div>
-
-                    <div class="label-row">
-                        <label class="section-label" for="playerInput">2. Lista (Nome, Nível, Posição)</label>
-                        <button type="button" class="mini-btn" id="loadCsvSampleBtn">Carregar exemplo</button>
-                    </div>
-                    <textarea id="playerInput" placeholder="Um jogador por linha:&#10;Breno, 7, ata&#10;João, 5, zag&#10;Pedro, 6, mei&#10;Lucas, 4, zag&#10;Marcos, 5, mei"></textarea>
-
-                    <div class="live-stats" id="liveStats">
-                        <span>0 jogadores válidos</span>
-                        <span>—</span>
-                    </div>
-
-                    <details class="seed-box">
-                        <summary>Código de auditoria / Seed (opcional)</summary>
-                        <div class="seed-input-wrap">
-                            <input type="text" id="customSeedInputCsv" placeholder="Deixe vazio para gerar aleatório">
-                            <div class="seed-hint">Deixe vazio para sorteio aleatório. Para auditar um print antigo, cole o código Seed aqui.</div>
+                    <form id="csvDrawForm" toolname="draw_teams_csv_form" tooldescription="Executa o sorteio oficial de times da Pelada do Faraó a partir de uma lista no formato Nome, Nível (1-7), Posição (zag/mei/ata)." toolautosubmit>
+                        <span class="section-label">1. Modalidade do Sorteio</span>
+                        <div class="mode-selector" role="tablist">
+                            <button type="button" class="mode-btn active" data-mode="poll">
+                                Enquete (4 Opções)
+                                <span class="mode-sub">4 cenários p/ votar</span>
+                            </button>
+                            <button type="button" class="mode-btn" data-mode="direct">
+                                Sorteio Direto
+                                <span class="mode-sub">1 opção (pos + nível)</span>
+                            </button>
                         </div>
-                    </details>
+                        <div class="mode-desc" id="modeDescCsv">
+                            Gera <strong>4 opções equilibradas (A, B, C, D)</strong> evitando repetir a mesma dupla em mais de 2 opções.
+                        </div>
 
-                    <div id="csvError" class="error-msg">Insira pelo menos 4 jogadores no formato: Nome, Nível, Posição.</div>
-                    <button type="button" id="generateFromCsvBtn" class="primary-btn">Processar Sorteio</button>
+                        <div class="label-row">
+                            <label class="section-label" for="playerInput">2. Lista (Nome, Nível, Posição)</label>
+                            <button type="button" class="mini-btn" id="loadCsvSampleBtn">Carregar exemplo</button>
+                        </div>
+                        <textarea id="playerInput" name="playersCsv" required toolparamdescription="Um jogador por linha no formato: Nome, Nível (1 a 7), Posição (zag, mei ou ata)." placeholder="Um jogador por linha:&#10;Breno, 7, ata&#10;João, 5, zag&#10;Pedro, 6, mei&#10;Lucas, 4, zag&#10;Marcos, 5, mei"></textarea>
+
+                        <div class="live-stats" id="liveStats">
+                            <span>0 jogadores válidos</span>
+                            <span>—</span>
+                        </div>
+
+                        <details class="seed-box">
+                            <summary>Código de auditoria / Seed (opcional)</summary>
+                            <div class="seed-input-wrap">
+                                <input type="text" id="customSeedInputCsv" name="seed" toolparamdescription="Código Seed opcional para reproduzir um sorteio anterior." placeholder="Deixe vazio para gerar aleatório">
+                                <div class="seed-hint">Deixe vazio para sorteio aleatório. Para auditar um print antigo, cole o código Seed aqui.</div>
+                            </div>
+                        </details>
+
+                        <div id="csvError" class="error-msg">Insira pelo menos 4 jogadores no formato: Nome, Nível, Posição.</div>
+                        <button type="submit" id="generateFromCsvBtn" class="primary-btn">Processar Sorteio</button>
+                    </form>
                 </div>
             </div>
 
@@ -2432,17 +2437,16 @@
         showToast('Imagem mobile salva com sucesso!');
     });
 
-    document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
-        if (!lastDrawResult) return;
+    function buildWhatsappSummaryText(result) {
         const letters = ['A', 'B', 'C', 'D'];
-        const isPoll = lastDrawResult.mode === 'poll';
+        const isPoll = result.mode === 'poll';
 
         const lines = [];
         lines.push(`⚽ *PELADA DO FARAÓ — ${isPoll ? 'ENQUETE DE TIMES' : 'SORTEIO OFICIAL'}*`);
-        lines.push(`🔒 Seed verificável: \`${lastDrawResult.seed}\` (${lastDrawResult.timestamp})`);
+        lines.push(`🔒 Seed verificável: \`${result.seed}\` (${result.timestamp})`);
         lines.push('');
 
-        lastDrawResult.scenarios.forEach((sc, idx) => {
+        result.scenarios.forEach((sc, idx) => {
             if (isPoll) lines.push(`*--- OPÇÃO ${letters[idx]} ---*`);
             sc.teams.forEach((team, tIdx) => {
                 lines.push(`*Time ${tIdx + 1}:* ${team.map(p => p.isCoringa ? `CORINGA (${p.skill})` : p.name).join(', ')}`);
@@ -2451,13 +2455,310 @@
         });
 
         lines.push('🔗 Sorteio aberto: https://brenofcrds1993.github.io/pelada-do-farao-sorteio/');
+        return lines.join('\n');
+    }
 
-        navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+        if (!lastDrawResult) return;
+        navigator.clipboard.writeText(buildWhatsappSummaryText(lastDrawResult)).then(() => {
             showToast('Texto copiado para o WhatsApp!');
         }).catch(() => {
             showToast('Não foi possível copiar automaticamente.');
         });
     });
+
+    // Suporte aos formulários declarativos (previne reload de página)
+    document.getElementById('whatsappForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('parseWhatsappBtn').click();
+    });
+
+    document.getElementById('csvDrawForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('generateFromCsvBtn').click();
+    });
+
+    // =========================================================================
+    // WEBMCP: EXPÕE AS FERRAMENTAS PARA GEMINI / AGENTES NO NAVEGADOR
+    // =========================================================================
+    function formatDrawResultForAgent(result) {
+        const letters = ['A', 'B', 'C', 'D'];
+        return {
+            mode: result.mode,
+            seed: result.seed,
+            timestamp: result.timestamp,
+            playerCount: result.playerCount,
+            scenarios: result.scenarios.map((sc, idx) => ({
+                option: result.mode === 'poll' ? letters[idx] : 'OFICIAL',
+                balanceCost: Number(sc.cost.toFixed(2)),
+                teams: sc.teams.map((team, tIdx) => ({
+                    teamNumber: tIdx + 1,
+                    players: team.map(p => p.isCoringa ? `CORINGA (Nv ${p.skill})` : p.name)
+                }))
+            })),
+            whatsappText: buildWhatsappSummaryText(result)
+        };
+    }
+
+    async function registerWebMcpTools() {
+        const mc = document.modelContext || navigator.modelContext;
+        if (!mc || typeof mc.registerTool !== 'function') return;
+
+        const badge = document.getElementById('webmcpBadge');
+        if (badge) badge.style.display = 'inline-block';
+
+        const tools = [
+            {
+                name: 'parse_whatsapp_list',
+                description: 'Lê a mensagem/Ata Oficial copiada do WhatsApp da Pelada do Faraó, identifica os jogadores confirmados (✅), separa os não confirmados (❌) e retorna os níveis e posições já salvos no navegador.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        rawText: {
+                            type: 'string',
+                            description: 'Mensagem completa copiada do grupo do WhatsApp (Ata Oficial da Pelada do Faraó).'
+                        }
+                    },
+                    required: ['rawText']
+                },
+                execute: async (args) => {
+                    const rawText = String(args?.rawText || '');
+                    document.getElementById('whatsappInput').value = rawText;
+                    const parsed = parseWhatsAppMessage(rawText);
+                    waCandidates = parsed;
+                    tabWhatsappBtn.click();
+                    renderConfirmList();
+                    if (parsed.length >= 4) goToStep(2);
+
+                    const confirmed = parsed.filter(p => p.confirmed);
+                    const notConfirmed = parsed.filter(p => !p.confirmed);
+                    const missingRatings = confirmed.filter(p => !p.pos || !p.skill).map(p => p.name);
+
+                    return JSON.stringify({
+                        confirmedCount: confirmed.length,
+                        notConfirmedCount: notConfirmed.length,
+                        confirmed: confirmed.map(p => ({
+                            name: p.name,
+                            section: p.tag || 'Confirmado',
+                            savedPos: p.pos || null,
+                            savedSkill: p.skill || null,
+                            needsRating: !p.pos || !p.skill
+                        })),
+                        notConfirmed: notConfirmed.map(p => ({ name: p.name, reason: p.tag || 'Não confirmado' })),
+                        missingRatings
+                    });
+                }
+            },
+            {
+                name: 'draw_from_whatsapp',
+                description: 'Fluxo completo em um passo: recebe a lista copiada do WhatsApp, extrai os confirmados (✅), aplica perfis salvos no navegador e overrides informados, e gera o sorteio (Enquete 4 opções ou Sorteio Direto 1 opção) na tela.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        rawText: {
+                            type: 'string',
+                            description: 'Mensagem completa da Ata Oficial copiada do WhatsApp.'
+                        },
+                        mode: {
+                            type: 'string',
+                            enum: ['poll', 'direct'],
+                            description: 'Modalidade: "poll" para Enquete (4 opções) ou "direct" para Sorteio Direto (1 opção por posição e nível).'
+                        },
+                        overrides: {
+                            type: 'array',
+                            description: 'Lista opcional de níveis e posições para atletas novos ou ajustes pontuais.',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    name: { type: 'string' },
+                                    skill: { type: 'number', minimum: 1, maximum: 7 },
+                                    pos: { type: 'string', enum: ['zag', 'mei', 'ata'] }
+                                },
+                                required: ['name', 'skill', 'pos']
+                            }
+                        },
+                        useDefaultsForUnknown: {
+                            type: 'boolean',
+                            description: 'Se true, preenche atletas sem histórico salvo com nível 4 e posição equilibrada. Se false e houver atletas sem nível/posição, retorna a lista de pendentes para perguntar ao usuário.'
+                        },
+                        seed: {
+                            type: 'string',
+                            description: 'Código Seed opcional para reproduzir/auditar um sorteio.'
+                        }
+                    },
+                    required: ['rawText']
+                },
+                execute: async (args) => {
+                    const rawText = String(args?.rawText || '');
+                    const mode = args?.mode === 'direct' ? 'direct' : 'poll';
+                    const overrides = Array.isArray(args?.overrides) ? args.overrides : [];
+                    const useDefaults = Boolean(args?.useDefaultsForUnknown);
+                    const seed = args?.seed ? String(args.seed).trim() : '';
+
+                    document.getElementById('whatsappInput').value = rawText;
+                    const parsed = parseWhatsAppMessage(rawText);
+                    waCandidates = parsed;
+                    tabWhatsappBtn.click();
+
+                    const overrideMap = new Map();
+                    for (const ov of overrides) {
+                        if (ov?.name && ov?.pos && ov?.skill) {
+                            overrideMap.set(normalizeKey(String(ov.name)), {
+                                pos: String(ov.pos).toLowerCase().slice(0, 3),
+                                skill: Math.max(1, Math.min(7, Number(ov.skill)))
+                            });
+                        }
+                    }
+
+                    const confirmed = waCandidates.filter(p => p.confirmed);
+                    if (confirmed.length < 4) {
+                        return JSON.stringify({
+                            status: 'error',
+                            message: 'Menos de 4 atletas confirmados encontrados na lista do WhatsApp.',
+                            confirmedCount: confirmed.length
+                        });
+                    }
+
+                    const defaultPositions = ['zag', 'mei', 'ata'];
+                    let defIdx = 0;
+                    const missing = [];
+
+                    confirmed.forEach(a => {
+                        const ov = overrideMap.get(normalizeKey(a.name));
+                        if (ov) {
+                            a.pos = ov.pos;
+                            a.skill = ov.skill;
+                            savePlayerProfile(a.name, a.pos, a.skill);
+                        } else if (!a.pos || !a.skill) {
+                            if (useDefaults) {
+                                if (!a.pos) a.pos = defaultPositions[defIdx++ % defaultPositions.length];
+                                if (!a.skill) a.skill = 4;
+                                savePlayerProfile(a.name, a.pos, a.skill);
+                            } else {
+                                missing.push(a.name);
+                            }
+                        }
+                    });
+
+                    renderConfirmList();
+                    renderRatingList();
+
+                    if (missing.length > 0) {
+                        goToStep(3);
+                        return JSON.stringify({
+                            status: 'needs_ratings',
+                            message: 'Alguns atletas confirmados ainda não têm nível e posição salvos. Pergunte ao usuário ou chame novamente com overrides ou useDefaultsForUnknown=true.',
+                            confirmedCount: confirmed.length,
+                            missingRatings: missing
+                        });
+                    }
+
+                    setMode(mode);
+                    goToStep(3);
+                    const players = confirmed.map((a, idx) => ({
+                        id: idx + 1,
+                        name: a.name.trim(),
+                        skill: Number(a.skill),
+                        pos: a.pos,
+                        color: getColorForId(idx + 1)
+                    }));
+                    executeDraw(players, seed);
+
+                    return JSON.stringify({
+                        status: 'ok',
+                        ...formatDrawResultForAgent(lastDrawResult)
+                    });
+                }
+            },
+            {
+                name: 'draw_teams',
+                description: 'Executa o sorteio equilibrado da Pelada do Faraó a partir de uma lista estruturada de jogadores com nome, nível (1-7) e posição (zag, mei, ata), renderiza o resultado na tela e salva os perfis no navegador.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        mode: {
+                            type: 'string',
+                            enum: ['poll', 'direct'],
+                            description: '"poll" para Enquete (4 opções A-D) ou "direct" para Sorteio Direto (1 opção).'
+                        },
+                        seed: {
+                            type: 'string',
+                            description: 'Seed opcional para reproduzir/auditar um sorteio.'
+                        },
+                        players: {
+                            type: 'array',
+                            minItems: 4,
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    name: { type: 'string' },
+                                    skill: { type: 'number', minimum: 1, maximum: 7 },
+                                    pos: { type: 'string', enum: ['zag', 'mei', 'ata'] }
+                                },
+                                required: ['name', 'skill', 'pos']
+                            }
+                        }
+                    },
+                    required: ['players']
+                },
+                execute: async (args) => {
+                    const list = Array.isArray(args?.players) ? args.players : [];
+                    if (list.length < 4) {
+                        return JSON.stringify({ status: 'error', message: 'Informe pelo menos 4 jogadores.' });
+                    }
+                    const mode = args?.mode === 'direct' ? 'direct' : 'poll';
+                    const seed = args?.seed ? String(args.seed).trim() : '';
+
+                    setMode(mode);
+                    const normalized = list.map((p, idx) => {
+                        const name = String(p.name).trim();
+                        const skill = Math.max(1, Math.min(7, Number(p.skill)));
+                        const pos = String(p.pos).trim().toLowerCase().slice(0, 3);
+                        savePlayerProfile(name, pos, skill);
+                        return { id: idx + 1, name, skill, pos, color: getColorForId(idx + 1) };
+                    });
+
+                    executeDraw(normalized, seed);
+                    return JSON.stringify({
+                        status: 'ok',
+                        ...formatDrawResultForAgent(lastDrawResult)
+                    });
+                }
+            },
+            {
+                name: 'export_draw_image',
+                description: 'Gera e baixa a imagem PNG em alta legibilidade para celular (WhatsApp) do último sorteio exibido na tela, ocultando níveis e posições.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {}
+                },
+                execute: async () => {
+                    if (!lastDrawResult) {
+                        return JSON.stringify({ status: 'error', message: 'Nenhum sorteio foi gerado ainda.' });
+                    }
+                    const canvas = await generateMobileCanvas();
+                    const modeSlug = lastDrawResult.mode === 'poll' ? 'Enquete' : 'Direto';
+                    const filename = `Pelada_do_Farao_${modeSlug}_${lastDrawResult.seed}.png`;
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('Imagem mobile salva via WebMCP!');
+                    return JSON.stringify({ status: 'ok', downloaded: true, filename, seed: lastDrawResult.seed });
+                }
+            }
+        ];
+
+        for (const tool of tools) {
+            try {
+                await mc.registerTool(tool);
+            } catch (err) {
+                console.warn(`WebMCP: falha ao registrar ${tool.name}`, err);
+            }
+        }
+    }
+
+    registerWebMcpTools();
 </script>
 </body>
 </html>

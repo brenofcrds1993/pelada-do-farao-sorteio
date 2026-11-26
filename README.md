@@ -25,3 +25,15 @@ Ferramenta pública, aberta e auditável para sorteio equilibrado de times da **
 - **100% no navegador (sem servidor):** todo o código está neste único arquivo [`index.html`](./index.html) e roda localmente no celular ou computador de qualquer membro.
 - **Algoritmo transparente:** divide em times de **5 atletas** (criando `CORINGA` com nível calculado automaticamente quando necessário) e executa **300 simulações** com **1.000 trocas** cada, equilibrando soma de níveis (peso 10x) e formação ideal **2 ZAG / 2 MEI / 1 ATA** (peso 2x).
 - **Seed verificável:** cada sorteio exibe um código `SEED` no print e no texto copiado. Qualquer pessoa com a mesma lista e o mesmo `SEED` obtém exatamente os mesmos times.
+
+---
+
+## Suporte a WebMCP (Gemini / Modo Tarefa no navegador)
+
+A página expõe ferramentas **WebMCP** nativamente (`document.modelContext` / `navigator.modelContext` + `<form toolname>` declarativo), permitindo pedir direto ao Gemini com a aba aberta:
+
+- `draw_from_whatsapp` — recebe a Ata Oficial copiada do WhatsApp, extrai confirmados (`✅`), usa perfis salvos no navegador e gera o sorteio (`poll` ou `direct`) em um passo.
+- `parse_whatsapp_list` — extrai os confirmados e informa quais atletas novos precisam de nível e posição.
+- `draw_teams` — executa o sorteio a partir de lista estruturada `{ name, skill, pos }`.
+- `export_draw_image` — baixa a imagem PNG otimizada para celular do sorteio gerado.
+

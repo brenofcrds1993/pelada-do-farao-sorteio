@@ -159,6 +159,95 @@
             letter-spacing: 0.6px;
         }
 
+        /* SELETOR DE ATLETAS NA LINHA (PERGUNTA OBRIGATÓRIA NO TOPO) */
+        .team-size-box {
+            background: rgba(10, 13, 18, 0.65);
+            border: 1px solid var(--border-subtle);
+            padding: 12px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .team-size-box.needs-choice {
+            border-color: var(--solar-yellow);
+            box-shadow: 0 0 0 1px rgba(255, 212, 0, 0.3);
+        }
+
+        .team-size-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .team-size-header .section-label {
+            margin-bottom: 0;
+            color: var(--solar-yellow);
+            font-weight: 700;
+        }
+
+        .team-size-hint {
+            font-family: var(--font-data);
+            font-size: 10px;
+            color: var(--muted-slate);
+            text-transform: uppercase;
+        }
+
+        .team-size-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .size-btn {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--warm-white);
+            border: 1px solid var(--border-subtle);
+            padding: 9px 6px;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            transition: all 0.15s ease;
+        }
+
+        .size-btn span.size-sub {
+            font-family: var(--font-data);
+            font-size: 9.5px;
+            font-weight: 400;
+            color: var(--muted-slate);
+            text-transform: none;
+        }
+
+        .size-btn:hover {
+            border-color: rgba(255, 212, 0, 0.7);
+        }
+
+        .size-btn.active {
+            background: var(--solar-yellow);
+            border-color: var(--solar-yellow);
+            color: var(--dark-ink);
+        }
+
+        .size-btn.active span.size-sub {
+            color: rgba(10, 13, 18, 0.78);
+            font-weight: 700;
+        }
+
+        .team-size-error {
+            display: none;
+            margin-top: 8px;
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: var(--danger);
+        }
+
         /* ABAS DE ENTRADA (WHATSAPP vs CSV) */
         .input-tabs {
             display: grid;
@@ -1218,6 +1307,25 @@
         <!-- COLUNA ESQUERDA: FLUXO DE ENTRADA -->
         <aside>
             <div class="card">
+                <!-- Pergunta fixa no topo: quantos atletas na linha por time -->
+                <div class="team-size-box needs-choice" id="teamSizeBox">
+                    <div class="team-size-header">
+                        <span class="section-label">Quantos atletas na linha por time?</span>
+                        <span class="team-size-hint" id="teamSizeStatus">Escolha antes de sortear</span>
+                    </div>
+                    <div class="team-size-grid" role="radiogroup" aria-label="Quantidade de atletas na linha por time">
+                        <button type="button" class="size-btn" data-size="5" aria-pressed="false">
+                            5 na linha
+                            <span class="size-sub">Formação 2-2-1</span>
+                        </button>
+                        <button type="button" class="size-btn" data-size="6" aria-pressed="false">
+                            6 na linha
+                            <span class="size-sub">Formação 2-2-2</span>
+                        </button>
+                    </div>
+                    <div class="team-size-error" id="teamSizeError">Selecione quantos atletas na linha por time (5 ou 6) para continuar.</div>
+                </div>
+
                 <!-- Escolha do método de entrada -->
                 <div class="input-tabs" role="tablist">
                     <button type="button" class="tab-btn active" id="tabWhatsappBtn" role="tab" aria-selected="true">Colar do WhatsApp</button>
@@ -1370,8 +1478,8 @@
                 <div class="transparency-body">
                     <p>Todo o cálculo roda <strong>direto no seu navegador</strong>. Ninguém consegue interferir ou manipular o resultado:</p>
                     <ul>
-                        <li><strong>Times de 5 atletas:</strong> Se o total não for múltiplo de 5, o algoritmo cria vagas de <code>CORINGA</code> com o nível exato necessário para manter o equilíbrio.</li>
-                        <li><strong>Equilíbrio de nível e posição:</strong> Roda <code>300 simulações</code> aleatórias com <code>1.000 trocas</code> de otimização cada, buscando menor diferença de nível (peso 10x) e formação ideal de <code>2 ZAG, 2 MEI, 1 ATA</code> (peso 2x).</li>
+                        <li><strong>Times de 5 ou 6 na linha:</strong> Você escolhe o formato do campo no topo da página. Se o total não for múltiplo exato, o algoritmo cria vagas de <code>CORINGA</code> com o nível calculado automaticamente para manter o equilíbrio.</li>
+                        <li><strong>Equilíbrio de nível e posição:</strong> Roda <code>300 simulações</code> aleatórias com <code>1.000 trocas</code> de otimização cada, buscando menor diferença de nível (peso 10x) e formação ideal (<code>2-2-1</code> para 5 na linha ou <code>2-2-2</code> para 6 na linha; peso 2x).</li>
                         <li><strong>Modo Enquete (4 opções):</strong> Seleciona 4 combinações equilibradas evitando que a mesma dupla se repita em mais de 2 opções.</li>
                         <li><strong>Modo Sorteio Direto (1 opção):</strong> Escolhe uma única combinação entre as mais equilibradas considerando apenas posição e nível.</li>
                         <li><strong>Memória local:</strong> Níveis e posições definidos ficam salvos apenas no seu aparelho para agilizar os próximos sorteios.</li>
@@ -1646,9 +1754,47 @@
     // ESTADO GLOBAL DA UI
     // =========================================================================
     let currentMode = 'poll'; // 'poll' | 'direct'
+    let currentTeamSize = null; // 5 | 6 (usuário escolhe na página)
     let currentStep = 1;
     let waCandidates = [];
     let lastDrawResult = null;
+
+    function getPositionTargets(teamSize) {
+        if (teamSize === 6) return { zag: 2, mei: 2, ata: 2 };
+        return { zag: 2, mei: 2, ata: 1 }; // padrão 5 na linha
+    }
+
+    function setTeamSize(size) {
+        const parsed = Number(size);
+        if (![5, 6].includes(parsed)) return;
+        currentTeamSize = parsed;
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            const active = Number(btn.dataset.size) === parsed;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+        const box = document.getElementById('teamSizeBox');
+        box.classList.remove('needs-choice');
+        document.getElementById('teamSizeError').style.display = 'none';
+        const t = getPositionTargets(parsed);
+        document.getElementById('teamSizeStatus').textContent = `${parsed} na linha (${t.zag}-${t.mei}-${t.ata})`;
+        updateConfirmSummary();
+        updateCsvLiveStats();
+    }
+
+    function ensureTeamSizeSelected() {
+        if (currentTeamSize && [5, 6].includes(currentTeamSize)) return true;
+        const box = document.getElementById('teamSizeBox');
+        box.classList.add('needs-choice');
+        document.getElementById('teamSizeError').style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Escolha quantos atletas na linha (5 ou 6)!');
+        return false;
+    }
+
+    document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTeamSize(btn.dataset.size));
+    });
 
     // Abas WhatsApp vs CSV
     const tabWhatsappBtn = document.getElementById('tabWhatsappBtn');
@@ -1781,10 +1927,14 @@
             document.getElementById('confirmedTeamsPreview').textContent = '—';
             return;
         }
-        const numTeams = Math.ceil(confirmed.length / 5);
-        const coringas = (numTeams * 5) - confirmed.length;
+        if (!currentTeamSize) {
+            document.getElementById('confirmedTeamsPreview').textContent = 'Escolha 5 ou 6 na linha acima';
+            return;
+        }
+        const numTeams = Math.ceil(confirmed.length / currentTeamSize);
+        const coringas = (numTeams * currentTeamSize) - confirmed.length;
         const cTxt = coringas > 0 ? ` + ${coringas} coringa${coringas > 1 ? 's' : ''}` : '';
-        document.getElementById('confirmedTeamsPreview').textContent = `${numTeams} time${numTeams > 1 ? 's' : ''}${cTxt}`;
+        document.getElementById('confirmedTeamsPreview').textContent = `${numTeams} time${numTeams > 1 ? 's' : ''} (${currentTeamSize} na linha)${cTxt}`;
     }
 
     function renderConfirmList() {
@@ -1988,6 +2138,7 @@
     document.getElementById('backToStep2Btn').addEventListener('click', () => goToStep(2));
 
     document.getElementById('generateFromWaBtn').addEventListener('click', () => {
+        if (!ensureTeamSizeSelected()) return;
         const confirmed = waCandidates.filter(c => c.confirmed && c.name.trim());
         const incomplete = confirmed.filter(c => !c.pos || !c.skill);
         const err = document.getElementById('step3Error');
@@ -2007,7 +2158,7 @@
         }));
 
         const typedSeed = document.getElementById('customSeedInputWa').value.trim();
-        executeDraw(players, typedSeed);
+        executeDraw(players, typedSeed, currentTeamSize);
     });
 
     // =========================================================================
@@ -2050,10 +2201,14 @@
             liveStats.innerHTML = '<span>0 jogadores válidos</span><span>—</span>';
             return;
         }
-        const numTeams = Math.ceil(players.length / 5);
-        const coringas = (numTeams * 5) - players.length;
+        if (!currentTeamSize) {
+            liveStats.innerHTML = `<span><strong>${players.length}</strong> jogadores</span><span>Escolha 5 ou 6 na linha acima</span>`;
+            return;
+        }
+        const numTeams = Math.ceil(players.length / currentTeamSize);
+        const coringas = (numTeams * currentTeamSize) - players.length;
         const cTxt = coringas > 0 ? ` • ${coringas} coringa${coringas > 1 ? 's' : ''}` : '';
-        liveStats.innerHTML = `<span><strong>${players.length}</strong> jogadores</span><span>${numTeams} time${numTeams > 1 ? 's' : ''}${cTxt}</span>`;
+        liveStats.innerHTML = `<span><strong>${players.length}</strong> jogadores</span><span>${numTeams} time${numTeams > 1 ? 's' : ''} (${currentTeamSize}/time)${cTxt}</span>`;
     }
 
     playerInput.addEventListener('input', updateCsvLiveStats);
@@ -2074,13 +2229,17 @@
             'Bruno, 5, ata',
             'André, 4, mei',
             'Caio, 6, mei',
-            'Vitor, 5, zag'
+            'Vitor, 5, zag',
+            'Wilker, 6, ata',
+            'Juninho, 5, mei',
+            'Artur, 4, zag'
         ].join('\n');
         updateCsvLiveStats();
-        showToast('Exemplo CSV carregado!');
+        showToast('Exemplo CSV (18 atletas) carregado!');
     });
 
     document.getElementById('generateFromCsvBtn').addEventListener('click', () => {
+        if (!ensureTeamSizeSelected()) return;
         const players = parseCsvPlayers(playerInput.value);
         const err = document.getElementById('csvError');
         if (players.length < 4) {
@@ -2089,19 +2248,19 @@
         }
         err.style.display = 'none';
         const typedSeed = document.getElementById('customSeedInputCsv').value.trim();
-        executeDraw(players, typedSeed);
+        executeDraw(players, typedSeed, currentTeamSize);
     });
 
     // =========================================================================
-    // ALGORITMO DE SORTEIO E EQUILÍBRIO
+    // ALGORITMO DE SORTEIO E EQUILÍBRIO (5 OU 6 NA LINHA)
     // =========================================================================
-    function executeDraw(players, typedSeed) {
+    function executeDraw(players, typedSeed, teamSize = currentTeamSize || 6) {
         const seed = typedSeed || generateRandomSeed();
-        const rng = createRng(`${currentMode}::${seed}`);
+        const rng = createRng(`${currentMode}::${teamSize}::${seed}`);
 
         const scenarios = currentMode === 'poll'
-            ? generatePollOptions(players, rng)
-            : [generateDirectOption(players, rng)];
+            ? generatePollOptions(players, rng, teamSize)
+            : [generateDirectOption(players, rng, teamSize)];
 
         const now = new Date();
         const timestamp = now.toLocaleString('pt-BR', {
@@ -2114,6 +2273,7 @@
 
         lastDrawResult = {
             mode: currentMode,
+            teamSize,
             seed,
             timestamp,
             scenarios,
@@ -2151,13 +2311,13 @@
         return true;
     }
 
-    function generatePollOptions(players, rng) {
-        const numTeams = Math.ceil(players.length / 5);
-        const totalCoringas = (numTeams * 5) - players.length;
+    function generatePollOptions(players, rng, teamSize) {
+        const numTeams = Math.ceil(players.length / teamSize);
+        const totalCoringas = (numTeams * teamSize) - players.length;
 
         const options = [];
         for (let i = 0; i < 300; i++) {
-            options.push(runSimulation(players, numTeams, totalCoringas, rng));
+            options.push(runSimulation(players, numTeams, totalCoringas, teamSize, rng));
         }
 
         options.sort((a, b) => a.cost - b.cost);
@@ -2181,13 +2341,13 @@
         return finalOptions;
     }
 
-    function generateDirectOption(players, rng) {
-        const numTeams = Math.ceil(players.length / 5);
-        const totalCoringas = (numTeams * 5) - players.length;
+    function generateDirectOption(players, rng, teamSize) {
+        const numTeams = Math.ceil(players.length / teamSize);
+        const totalCoringas = (numTeams * teamSize) - players.length;
 
         const options = [];
         for (let i = 0; i < 300; i++) {
-            options.push(runSimulation(players, numTeams, totalCoringas, rng));
+            options.push(runSimulation(players, numTeams, totalCoringas, teamSize, rng));
         }
 
         options.sort((a, b) => a.cost - b.cost);
@@ -2197,12 +2357,15 @@
         return bestTies[chosenIndex];
     }
 
-    function runSimulation(players, numTeams, totalCoringas, rng) {
+    function runSimulation(players, numTeams, totalCoringas, teamSize, rng) {
         const shuffled = shuffleWithRng(players, rng);
         const teams = Array.from({ length: numTeams }, () => []);
 
-        let capacities = Array(numTeams).fill(5);
-        for (let i = 0; i < totalCoringas; i++) capacities[i] = 4;
+        // Distribui eventuais vagas de coringa de forma equilibrada entre os times
+        let capacities = Array(numTeams).fill(teamSize);
+        for (let i = 0; i < totalCoringas; i++) {
+            capacities[i % numTeams]--;
+        }
         capacities = shuffleWithRng(capacities, rng);
 
         let pIdx = 0;
@@ -2214,12 +2377,12 @@
             }
         }
 
-        let currentScore = evaluate(teams, players);
+        let currentScore = evaluate(teams, players, teamSize);
 
         for (let step = 0; step < 1000; step++) {
             const t1 = Math.floor(rng() * numTeams);
             const t2 = Math.floor(rng() * numTeams);
-            if (t1 === t2) continue;
+            if (t1 === t2 || teams[t1].length === 0 || teams[t2].length === 0) continue;
 
             const p1 = Math.floor(rng() * teams[t1].length);
             const p2 = Math.floor(rng() * teams[t2].length);
@@ -2228,7 +2391,7 @@
             teams[t1][p1] = teams[t2][p2];
             teams[t2][p2] = temp;
 
-            const newScore = evaluate(teams, players);
+            const newScore = evaluate(teams, players, teamSize);
             if (newScore < currentScore) {
                 currentScore = newScore;
             } else {
@@ -2240,15 +2403,21 @@
 
         const finalTeams = [];
         const avgPlayerSkill = players.reduce((s, p) => s + p.skill, 0) / players.length;
-        const targetTeamSkill = 5 * avgPlayerSkill;
+        const targetTeamSkill = teamSize * avgPlayerSkill;
 
         for (let i = 0; i < numTeams; i++) {
             const team = [...teams[i]];
-            if (team.length < 5) {
+            const missingSlots = teamSize - team.length;
+            if (missingSlots > 0) {
                 const sum = team.reduce((s, p) => s + p.skill, 0);
-                let needed = Math.round(targetTeamSkill - sum);
-                needed = Math.max(1, Math.min(7, needed));
-                team.push({ name: 'CORINGA', skill: needed, pos: 'coringa', isCoringa: true });
+                let remaining = Math.round(targetTeamSkill - sum);
+                for (let k = 0; k < missingSlots; k++) {
+                    const slotsLeft = missingSlots - k;
+                    let needed = Math.round(remaining / slotsLeft);
+                    needed = Math.max(1, Math.min(7, needed));
+                    remaining -= needed;
+                    team.push({ name: 'CORINGA', skill: needed, pos: 'coringa', isCoringa: true });
+                }
             }
 
             const getOrder = (pos) => {
@@ -2271,19 +2440,26 @@
         return { teams: finalTeams, cost: currentScore };
     }
 
-    function evaluate(teams, players) {
+    function evaluate(teams, players, teamSize) {
         const avgPlayerSkill = players.reduce((s, p) => s + p.skill, 0) / players.length;
-        const targetTeamSkill = 5 * avgPlayerSkill;
+        const targetTeamSkill = teamSize * avgPlayerSkill;
+        const targets = getPositionTargets(teamSize);
 
         let cost = 0;
         const scores = [];
 
         for (let team of teams) {
             let sum = team.reduce((s, p) => s + p.skill, 0);
-            if (team.length < 5) {
-                let needed = Math.round(targetTeamSkill - sum);
-                needed = Math.max(1, Math.min(7, needed));
-                sum += needed;
+            const missingSlots = teamSize - team.length;
+            if (missingSlots > 0) {
+                let remaining = Math.round(targetTeamSkill - sum);
+                for (let k = 0; k < missingSlots; k++) {
+                    const slotsLeft = missingSlots - k;
+                    let needed = Math.round(remaining / slotsLeft);
+                    needed = Math.max(1, Math.min(7, needed));
+                    remaining -= needed;
+                    sum += needed;
+                }
             }
             scores.push(sum);
 
@@ -2293,12 +2469,12 @@
                 else if (p.pos.startsWith('mei')) m++;
                 else if (p.pos.startsWith('ata')) a++;
             }
-            const missingZ = Math.max(0, 2 - z);
-            const missingM = Math.max(0, 2 - m);
-            const missingA = Math.max(0, 1 - a);
+            const missingZ = Math.max(0, targets.zag - z);
+            const missingM = Math.max(0, targets.mei - m);
+            const missingA = Math.max(0, targets.ata - a);
 
             const missingTotal = missingZ + missingM + missingA;
-            const positionsPenalty = Math.max(0, missingTotal - (5 - team.length));
+            const positionsPenalty = Math.max(0, missingTotal - missingSlots);
 
             cost += positionsPenalty * 2;
         }
@@ -2328,10 +2504,11 @@
 
         boardTitle.textContent = isPoll ? 'ENQUETE — 4 OPÇÕES DE TIMES' : 'TIMES SORTEADOS';
         const modeLabel = isPoll ? 'ENQUETE (4 OPÇÕES)' : 'SORTEIO DIRETO';
-        boardMeta.textContent = `${modeLabel} • ${result.timestamp}`;
+        const sizeLabel = `${result.teamSize} NA LINHA`;
+        boardMeta.textContent = `${modeLabel} • ${sizeLabel} • ${result.timestamp}`;
         boardFooterSeed.textContent = `SEED: ${result.seed}`;
         auditSeedDisplay.textContent = result.seed;
-        auditMetaDisplay.textContent = `${result.playerCount} atletas • 300 simulações • ${modeLabel}`;
+        auditMetaDisplay.textContent = `${result.playerCount} atletas • ${sizeLabel} • 300 simulações • ${modeLabel}`;
 
         const letters = ['A', 'B', 'C', 'D'];
 
@@ -2442,7 +2619,7 @@
         const isPoll = result.mode === 'poll';
 
         const lines = [];
-        lines.push(`⚽ *PELADA DO FARAÓ — ${isPoll ? 'ENQUETE DE TIMES' : 'SORTEIO OFICIAL'}*`);
+        lines.push(`⚽ *PELADA DO FARAÓ — ${isPoll ? 'ENQUETE DE TIMES' : 'SORTEIO OFICIAL'} (${result.teamSize} NA LINHA)*`);
         lines.push(`🔒 Seed verificável: \`${result.seed}\` (${result.timestamp})`);
         lines.push('');
 
@@ -2485,6 +2662,7 @@
         const letters = ['A', 'B', 'C', 'D'];
         return {
             mode: result.mode,
+            playersPerTeam: result.teamSize,
             seed: result.seed,
             timestamp: result.timestamp,
             playerCount: result.playerCount,
@@ -2551,13 +2729,18 @@
             },
             {
                 name: 'draw_from_whatsapp',
-                description: 'Fluxo completo em um passo: recebe a lista copiada do WhatsApp, extrai os confirmados (✅), aplica perfis salvos no navegador e overrides informados, e gera o sorteio (Enquete 4 opções ou Sorteio Direto 1 opção) na tela.',
+                description: 'Fluxo completo em um passo: recebe a lista copiada do WhatsApp, extrai os confirmados (✅), aplica perfis salvos no navegador e overrides informados, e gera o sorteio (Enquete 4 opções ou Sorteio Direto 1 opção) para 5 ou 6 atletas na linha.',
                 inputSchema: {
                     type: 'object',
                     properties: {
                         rawText: {
                             type: 'string',
                             description: 'Mensagem completa da Ata Oficial copiada do WhatsApp.'
+                        },
+                        playersPerTeam: {
+                            type: 'integer',
+                            enum: [5, 6],
+                            description: 'Quantidade de atletas na linha por time (5 ou 6). Sempre confirme com o usuário se ele não informou.'
                         },
                         mode: {
                             type: 'string',
@@ -2590,6 +2773,15 @@
                 },
                 execute: async (args) => {
                     const rawText = String(args?.rawText || '');
+                    const requestedSize = args?.playersPerTeam ? Number(args.playersPerTeam) : currentTeamSize;
+                    if (![5, 6].includes(requestedSize)) {
+                        return JSON.stringify({
+                            status: 'needs_team_size',
+                            message: 'Pergunte ao usuário quantos atletas na linha terão por time (5 ou 6) antes de sortear.'
+                        });
+                    }
+                    setTeamSize(requestedSize);
+
                     const mode = args?.mode === 'direct' ? 'direct' : 'poll';
                     const overrides = Array.isArray(args?.overrides) ? args.overrides : [];
                     const useDefaults = Boolean(args?.useDefaultsForUnknown);
@@ -2649,6 +2841,7 @@
                             status: 'needs_ratings',
                             message: 'Alguns atletas confirmados ainda não têm nível e posição salvos. Pergunte ao usuário ou chame novamente com overrides ou useDefaultsForUnknown=true.',
                             confirmedCount: confirmed.length,
+                            playersPerTeam: requestedSize,
                             missingRatings: missing
                         });
                     }
@@ -2662,7 +2855,7 @@
                         pos: a.pos,
                         color: getColorForId(idx + 1)
                     }));
-                    executeDraw(players, seed);
+                    executeDraw(players, seed, requestedSize);
 
                     return JSON.stringify({
                         status: 'ok',
@@ -2676,6 +2869,11 @@
                 inputSchema: {
                     type: 'object',
                     properties: {
+                        playersPerTeam: {
+                            type: 'integer',
+                            enum: [5, 6],
+                            description: 'Quantidade de atletas na linha por time (5 ou 6).'
+                        },
                         mode: {
                             type: 'string',
                             enum: ['poll', 'direct'],
@@ -2706,6 +2904,15 @@
                     if (list.length < 4) {
                         return JSON.stringify({ status: 'error', message: 'Informe pelo menos 4 jogadores.' });
                     }
+                    const requestedSize = args?.playersPerTeam ? Number(args.playersPerTeam) : currentTeamSize;
+                    if (![5, 6].includes(requestedSize)) {
+                        return JSON.stringify({
+                            status: 'needs_team_size',
+                            message: 'Pergunte ao usuário quantos atletas na linha terão por time (5 ou 6) antes de sortear.'
+                        });
+                    }
+                    setTeamSize(requestedSize);
+
                     const mode = args?.mode === 'direct' ? 'direct' : 'poll';
                     const seed = args?.seed ? String(args.seed).trim() : '';
 
@@ -2718,7 +2925,7 @@
                         return { id: idx + 1, name, skill, pos, color: getColorForId(idx + 1) };
                     });
 
-                    executeDraw(normalized, seed);
+                    executeDraw(normalized, seed, requestedSize);
                     return JSON.stringify({
                         status: 'ok',
                         ...formatDrawResultForAgent(lastDrawResult)

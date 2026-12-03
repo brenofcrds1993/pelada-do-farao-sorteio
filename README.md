@@ -23,7 +23,7 @@ Ferramenta pública, aberta e auditável para sorteio equilibrado de times da **
 ## Por que você pode confiar no sorteio?
 
 - **100% no navegador (sem servidor):** todo o código está neste único arquivo [`index.html`](./index.html) e roda localmente no celular ou computador de qualquer membro.
-- **Algoritmo transparente:** divide em times de **5 atletas** (criando `CORINGA` com nível calculado automaticamente quando necessário) e executa **300 simulações** com **1.000 trocas** cada, equilibrando soma de níveis (peso 10x) e formação ideal **2 ZAG / 2 MEI / 1 ATA** (peso 2x).
+- **Algoritmo transparente:** pergunta na página quantos atletas jogam na linha (**5 ou 6 na linha**), cria vagas de `CORINGA` com nível calculado automaticamente quando necessário e executa **300 simulações** com **1.000 trocas** cada, equilibrando soma de níveis (peso 10x) e formação ideal (**2-2-1** para 5 na linha ou **2-2-2** para 6 na linha; peso 2x).
 - **Seed verificável:** cada sorteio exibe um código `SEED` no print e no texto copiado. Qualquer pessoa com a mesma lista e o mesmo `SEED` obtém exatamente os mesmos times.
 
 ---

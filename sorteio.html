@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self';">
+    <title>Pelada do Faraó — Sorteio Oficial de Times</title>
+    <link rel="icon" type="image/png" href="./assets/escudo-farao.png">
+    <meta name="description" content="Ferramenta oficial e auditável de sorteio de times da Pelada do Faraó. Cole a lista do WhatsApp, confirme os atletas, defina nível e posição e gere a imagem pronta para o grupo.">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-ink: #0A0D12;
+            --card-bg: #0D221A;
+            --pitch-black: #0A3526;
+            --surface: #111822;
+            --solar-yellow: #FFD400;
+            --action-orange: #FF6B1A;
+            --warm-white: #F5F0E8;
+            --muted-slate: #94A0B2;
+            --border-subtle: rgba(148, 160, 178, 0.25);
+            --success: #22C55E;
+            --danger: #F87171;
+            --font-display: 'Barlow Condensed', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-data: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--dark-ink);
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(10, 53, 38, 0.65) 0%, rgba(10, 13, 18, 0) 52%),
+                radial-gradient(circle at 85% 80%, rgba(255, 212, 0, 0.07) 0%, rgba(10, 13, 18, 0) 48%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            background-attachment: fixed;
+            color: var(--warm-white);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            padding: 28px 16px 56px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1260px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 20px;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 22px;
+            color: var(--solar-yellow);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .trust-pill {
+            font-family: var(--font-data);
+            font-size: 11px;
+            font-weight: 700;
+            color: #4ADE80;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            padding: 3px 9px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(40px, 6vw, 60px);
+            text-transform: uppercase;
+            line-height: 0.95;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--muted-slate);
+            font-size: 14.5px;
+            max-width: 640px;
+        }
+
+        .gh-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-data);
+            font-size: 12px;
+            color: var(--warm-white);
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            padding: 9px 14px;
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .gh-link:hover {
+            border-color: var(--solar-yellow);
+            color: var(--solar-yellow);
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+
+        @media (min-width: 980px) {
+            .grid-layout {
+                grid-template-columns: 440px 1fr;
+                gap: 36px;
+                align-items: start;
+            }
+        }
+
+        .card {
+            background-color: var(--pitch-black);
+            border: 1px solid var(--border-subtle);
+            padding: 20px;
+        }
+
+        .section-label {
+            display: block;
+            font-size: 11.5px;
+            font-family: var(--font-data);
+            color: var(--muted-slate);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        /* SELETOR DE ATLETAS NA LINHA (PERGUNTA OBRIGATÓRIA NO TOPO) */
+        .team-size-box {
+            background: rgba(10, 13, 18, 0.65);
+            border: 1px solid var(--border-subtle);
+            padding: 12px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .team-size-box.needs-choice {
+            border-color: var(--solar-yellow);
+            box-shadow: 0 0 0 1px rgba(255, 212, 0, 0.3);
+        }
+
+        .team-size-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .team-size-header .section-label {
+            margin-bottom: 0;
+            color: var(--solar-yellow);
+            font-weight: 700;
+        }
+
+        .team-size-hint {
+            font-family: var(--font-data);
+            font-size: 10px;
+            color: var(--muted-slate);
+            text-transform: uppercase;
+        }
+
+        .team-size-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .size-btn {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--warm-white);
+            border: 1px solid var(--border-subtle);
+            padding: 9px 6px;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            transition: all 0.15s ease;
+        }
+
+        .size-btn span.size-sub {
+            font-family: var(--font-data);
+            font-size: 9.5px;
+            font-weight: 400;
+            color: var(--muted-slate);
+            text-transform: none;
+        }
+
+        .size-btn:hover {
+            border-color: rgba(255, 212, 0, 0.7);
+        }
+
+        .size-btn.active {
+            background: var(--solar-yellow);
+            border-color: var(--solar-yellow);
+            color: var(--dark-ink);
+        }
+
+        .size-btn.active span.size-sub {
+            color: rgba(10, 13, 18, 0.78);
+            font-weight: 700;
+        }
+
+        .team-size-error {
+            display: none;
+            margin-top: 8px;
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: var(--danger);
+        }
+
+        /* ABAS DE ENTRADA (WHATSAPP vs CSV) */
+        .input-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: rgba(10, 13, 18, 0.55);
+            padding: 4px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .tab-btn {
+            background: transparent;
+            color: var(--muted-slate);
+            border: none;
+            padding: 10px 8px;
+            font-family: var(--font-data);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--solar-yellow);
+            color: var(--dark-ink);
+        }
+
+        /* STEPPER (PASSOS 1 -> 2 -> 3) */
+        .stepper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .step-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            background: rgba(10, 13, 18, 0.45);
+            border: 1px solid var(--border-subtle);
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: var(--muted-slate);
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .step-pill .step-num {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(148, 160, 178, 0.2);
+            color: var(--warm-white);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-pill.active {
+            border-color: var(--solar-yellow);
+            color: var(--solar-yellow);
+            background: rgba(255, 212, 0, 0.1);
+        }
+
+        .step-pill.active .step-num {
+            background: var(--solar-yellow);
+            color: var(--dark-ink);
+        }
+
+        .step-pill.done {
+            border-color: rgba(34, 197, 94, 0.45);
+            color: #4ADE80;
+        }
+
+        .step-pill.done .step-num {
+            background: var(--success);
+            color: var(--dark-ink);
+        }
+
+        .step-pane {
+            display: none;
+        }
+
+        .step-pane.active {
+            display: block;
+        }
+
+        /* SELETOR DE MODALIDADE */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            background: rgba(10, 13, 18, 0.65);
+            color: var(--muted-slate);
+            border: 1px solid var(--border-subtle);
+            padding: 10px;
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 100%;
+        }
+
+        .mode-btn span.mode-sub {
+            font-family: var(--font-data);
+            font-size: 10px;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            opacity: 0.85;
+        }
+
+        .mode-btn:hover {
+            border-color: rgba(255, 212, 0, 0.6);
+            color: var(--warm-white);
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 212, 0, 0.14);
+            border-color: var(--solar-yellow);
+            color: var(--solar-yellow);
+        }
+
+        .mode-desc {
+            font-size: 12.5px;
+            color: var(--warm-white);
+            background: rgba(10, 13, 18, 0.45);
+            border-left: 3px solid var(--solar-yellow);
+            padding: 9px 11px;
+            margin-bottom: 16px;
+            opacity: 0.92;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .label-row .section-label {
+            margin-bottom: 0;
+        }
+
+        .mini-btn {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--solar-yellow);
+            font-family: var(--font-data);
+            font-size: 10.5px;
+            padding: 4px 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .mini-btn:hover {
+            border-color: var(--solar-yellow);
+            background: rgba(255, 212, 0, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            height: 240px;
+            background-color: var(--dark-ink);
+            border: 1px solid var(--border-subtle);
+            color: var(--warm-white);
+            font-family: var(--font-data);
+            font-size: 12.5px;
+            padding: 12px;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--solar-yellow);
+        }
+
+        /* PASSO 2: CONFIRMAÇÃO DOS ATLETAS */
+        .confirm-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 13, 18, 0.55);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-family: var(--font-data);
+            font-size: 12px;
+        }
+
+        .confirm-summary strong {
+            color: var(--solar-yellow);
+        }
+
+        .confirm-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 330px;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            padding-right: 4px;
+        }
+
+        .confirm-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(10, 13, 18, 0.65);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 10px;
+            transition: border-color 0.12s ease, opacity 0.12s ease;
+        }
+
+        .confirm-item.unchecked {
+            opacity: 0.52;
+            border-style: dashed;
+        }
+
+        .confirm-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--solar-yellow);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .confirm-item input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--warm-white);
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 3px 6px;
+        }
+
+        .confirm-item input[type="text"]:focus {
+            background: var(--dark-ink);
+            border-color: var(--solar-yellow);
+        }
+
+        .tag-badge {
+            font-family: var(--font-data);
+            font-size: 10px;
+            padding: 2px 6px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .tag-badge.waitlist {
+            background: rgba(255, 107, 26, 0.18);
+            color: var(--action-orange);
+            border: 1px solid rgba(255, 107, 26, 0.4);
+        }
+
+        .tag-badge.saved {
+            background: rgba(34, 197, 94, 0.16);
+            color: #4ADE80;
+            border: 1px solid rgba(74, 222, 128, 0.35);
+        }
+
+        .remove-row-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted-slate);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 2px 6px;
+            line-height: 1;
+        }
+
+        .remove-row-btn:hover {
+            color: var(--danger);
+        }
+
+        .add-player-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .add-player-row input[type="text"] {
+            flex: 1;
+            background: var(--dark-ink);
+            border: 1px solid var(--border-subtle);
+            color: var(--warm-white);
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            padding: 9px 10px;
+        }
+
+        .add-player-row button {
+            background: rgba(255, 212, 0, 0.15);
+            border: 1px solid var(--solar-yellow);
+            color: var(--solar-yellow);
+            font-family: var(--font-data);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        /* PASSO 3: COLETA RÁPIDA DE NÍVEL E POSIÇÃO */
+        .rating-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: rgba(10, 13, 18, 0.55);
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-family: var(--font-data);
+            font-size: 11px;
+        }
+
+        .rating-toolbar .pos-counts {
+            color: var(--muted-slate);
+        }
+
+        .rating-toolbar .pos-counts strong {
+            color: var(--solar-yellow);
+        }
+
+        .rating-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 380px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            padding-right: 4px;
+        }
+
+        .rating-card {
+            background: rgba(10, 13, 18, 0.72);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--muted-slate);
+            padding: 10px 12px;
+        }
+
+        .rating-card.complete {
+            border-left-color: var(--success);
+        }
+
+        .rating-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .rating-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--warm-white);
+        }
+
+        .rating-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .pos-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .pos-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--muted-slate);
+            font-family: var(--font-data);
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 6px 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.12s ease;
+        }
+
+        .pos-chip:hover {
+            border-color: var(--warm-white);
+            color: var(--warm-white);
+        }
+
+        .pos-chip.active[data-pos="zag"] {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #38BDF8;
+            color: #7DD3FC;
+        }
+
+        .pos-chip.active[data-pos="mei"] {
+            background: rgba(74, 222, 128, 0.22);
+            border-color: #4ADE80;
+            color: #86EFAC;
+        }
+
+        .pos-chip.active[data-pos="ata"] {
+            background: rgba(251, 146, 60, 0.24);
+            border-color: #FB923C;
+            color: #FDBA74;
+        }
+
+        .skill-group {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .skill-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--muted-slate);
+            font-family: var(--font-data);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 0;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .skill-chip:hover {
+            border-color: var(--solar-yellow);
+            color: var(--warm-white);
+        }
+
+        .skill-chip.active {
+            background: var(--solar-yellow);
+            border-color: var(--solar-yellow);
+            color: var(--dark-ink);
+        }
+
+        .nav-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-row .back-btn {
+            background: rgba(10, 13, 18, 0.65);
+            color: var(--warm-white);
+            border: 1px solid var(--border-subtle);
+            padding: 14px 16px;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            flex: 0 0 auto;
+        }
+
+        .nav-row .back-btn:hover {
+            border-color: var(--warm-white);
+        }
+
+        button.primary-btn {
+            background-color: var(--solar-yellow);
+            color: var(--dark-ink);
+            border: none;
+            padding: 15px 20px;
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        button.primary-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .live-stats {
+            font-family: var(--font-data);
+            font-size: 11.5px;
+            color: var(--muted-slate);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .live-stats strong {
+            color: var(--solar-yellow);
+        }
+
+        details.seed-box {
+            margin: 14px 0;
+            border: 1px solid var(--border-subtle);
+            background: rgba(10, 13, 18, 0.4);
+            padding: 10px 12px;
+        }
+
+        details.seed-box summary {
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: var(--muted-slate);
+            cursor: pointer;
+            text-transform: uppercase;
+            user-select: none;
+        }
+
+        .seed-input-wrap {
+            margin-top: 10px;
+        }
+
+        .seed-input-wrap input[type="text"] {
+            width: 100%;
+            background: var(--dark-ink);
+            border: 1px solid var(--border-subtle);
+            color: var(--warm-white);
+            font-family: var(--font-data);
+            font-size: 12.5px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+        }
+
+        .seed-hint {
+            font-size: 11.5px;
+            color: var(--muted-slate);
+            line-height: 1.4;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-family: var(--font-data);
+            font-size: 12px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            background: rgba(229, 72, 77, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            display: none;
+        }
+
+        /* TRANSPARÊNCIA */
+        .transparency-card {
+            margin-top: 18px;
+            background: rgba(10, 53, 38, 0.45);
+            border: 1px solid var(--border-subtle);
+            padding: 14px 16px;
+        }
+
+        .transparency-card summary {
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--solar-yellow);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .transparency-body {
+            margin-top: 10px;
+            font-size: 12.5px;
+            color: var(--warm-white);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .transparency-body ul {
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .transparency-body code {
+            font-family: var(--font-data);
+            font-size: 11px;
+            background: rgba(10, 13, 18, 0.7);
+            padding: 1px 5px;
+            color: var(--solar-yellow);
+        }
+
+        /* PAINEL DE RESULTADOS E EXPORTAÇÃO */
+        .export-wrapper {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .action-bar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .action-bar {
+                grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            }
+        }
+
+        button.action-btn {
+            background-color: var(--action-orange);
+            color: var(--warm-white);
+            border: none;
+            padding: 14px 16px;
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        button.action-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        button.share-btn {
+            background-color: var(--success);
+            color: #052E16;
+            border: none;
+            padding: 14px 16px;
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        button.share-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        button.secondary-btn {
+            background-color: var(--pitch-black);
+            color: var(--warm-white);
+            border: 1px solid var(--solar-yellow);
+            padding: 14px 16px;
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+
+        button.secondary-btn:hover {
+            transform: translateY(-2px);
+            background-color: rgba(255, 212, 0, 0.12);
+        }
+
+        .audit-banner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(10, 53, 38, 0.55);
+            border: 1px solid var(--border-subtle);
+            padding: 11px 14px;
+            font-family: var(--font-data);
+            font-size: 12px;
+        }
+
+        .audit-banner .seed-code {
+            color: var(--solar-yellow);
+            font-weight: 700;
+        }
+
+        /* BOARD VISUAL (PROJETADO PARA LEITURA IMEDIATA NO CELULAR) */
+        .export-board {
+            background-color: #080C11;
+            background-image: linear-gradient(180deg, #0B261C 0%, #080C11 190px);
+            padding: 28px 24px 24px;
+            border: 1px solid rgba(255, 212, 0, 0.25);
+            position: relative;
+        }
+
+        .board-header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .board-kicker {
+            font-family: var(--font-data);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--solar-yellow);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .board-header h2 {
+            font-family: var(--font-display);
+            font-size: 38px;
+            font-weight: 900;
+            color: #FFFFFF;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .board-meta {
+            font-family: var(--font-data);
+            font-size: 12px;
+            color: #B4C0D0;
+            margin-top: 8px;
+            letter-spacing: 0.4px;
+        }
+
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 1120px) {
+            .scenarios-grid.mode-poll {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .scenario-card {
+            background: #0D1916;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 18px;
+        }
+
+        .scenario-card-title {
+            font-family: var(--font-display);
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--solar-yellow);
+            border-bottom: 2px solid rgba(255, 212, 0, 0.3);
+            margin-bottom: 14px;
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            letter-spacing: 1px;
+        }
+
+        .scenario-badge {
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: var(--muted-slate);
+            font-weight: 500;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+        }
+
+        .mode-direct .teams-grid {
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .team-box {
+            background: #101722;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--team-accent, var(--solar-yellow));
+            padding: 12px;
+        }
+
+        .team-box-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--team-accent, var(--solar-yellow));
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .team-lvl-pill {
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: var(--muted-slate);
+            font-weight: 700;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.045);
+            border-left: 4px solid var(--muted-slate);
+        }
+
+        .player-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .player-num {
+            font-family: var(--font-data);
+            font-size: 12px;
+            font-weight: 700;
+            color: #080C11;
+            background: var(--muted-slate);
+            padding: 2px 5px;
+            border-radius: 2px;
+            min-width: 28px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .player-name {
+            font-family: var(--font-body);
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .mode-direct .player-name {
+            font-size: 19px;
+        }
+
+        .player-sub {
+            font-family: var(--font-data);
+            font-size: 10.5px;
+            color: var(--muted-slate);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .player-row.is-coringa {
+            border-left-color: var(--action-orange) !important;
+            background: rgba(255, 107, 26, 0.12);
+        }
+
+        .player-row.is-coringa .player-num {
+            background: var(--action-orange) !important;
+            color: #080C11 !important;
+        }
+
+        .player-row.is-coringa .player-name {
+            color: #FF8C42;
+            font-style: italic;
+        }
+
+        .board-footer {
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-family: var(--font-data);
+            font-size: 11px;
+            color: #94A0B2;
+        }
+
+        /* ESTILOS EXCLUSIVOS PARA EXPORTAÇÃO MOBILE (APLICADOS SÓ NO CLONE DO PRINT) */
+        .export-board.mobile-export {
+            width: 720px !important;
+            padding: 32px 26px 26px !important;
+        }
+
+        .export-board.mobile-export .board-header h2 {
+            font-size: 46px !important;
+        }
+
+        .export-board.mobile-export .board-meta {
+            font-size: 14px !important;
+        }
+
+        .export-board.mobile-export .scenarios-grid.mode-poll {
+            grid-template-columns: 1fr !important;
+            gap: 22px !important;
+        }
+
+        .export-board.mobile-export .scenarios-grid.mode-direct .teams-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 18px !important;
+        }
+
+        .export-board.mobile-export .scenarios-grid.mode-poll .teams-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 14px !important;
+        }
+
+        .export-board.mobile-export .scenario-card-title {
+            font-size: 36px !important;
+        }
+
+        .export-board.mobile-export .team-box-title {
+            font-size: 28px !important;
+        }
+
+        .export-board.mobile-export .player-row {
+            padding: 10px 12px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .export-board.mobile-export .player-name {
+            font-size: 21px !important;
+        }
+
+        .export-board.mobile-export .mode-direct .player-name {
+            font-size: 23px !important;
+        }
+
+        .export-board.mobile-export .player-num {
+            font-size: 13px !important;
+            min-width: 32px !important;
+            padding: 3px 6px !important;
+        }
+
+        .export-board.mobile-export .board-footer {
+            font-size: 13px !important;
+        }
+
+        .waiting-card {
+            border: 1px dashed var(--border-subtle);
+            background: rgba(10, 53, 38, 0.22);
+            padding: 40px 24px;
+            text-align: center;
+            color: var(--muted-slate);
+            font-family: var(--font-data);
+            font-size: 13px;
+        }
+
+        .waiting-card strong {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 26px;
+            color: var(--warm-white);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--solar-yellow);
+            color: var(--dark-ink);
+            font-family: var(--font-data);
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 10px 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            margin-top: 44px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            font-family: var(--font-data);
+            font-size: 11.5px;
+            color: var(--muted-slate);
+        }
+
+        footer a {
+            color: var(--solar-yellow);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div style="display:flex; align-items:center; gap:16px;">
+            <img src="./assets/escudo-farao-dark.png" alt="Escudo Pelada do Faraó" style="height:74px; width:auto; flex-shrink:0;">
+            <div>
+                <div class="brand-row">
+                    <span class="brand">Pelada do Faraó</span>
+                    <span class="trust-pill">Algoritmo Aberto &amp; Auditável</span>
+                    <span class="trust-pill" id="webmcpBadge" style="display:none; color:#38BDF8; background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.4);">WebMCP Ativo</span>
+                </div>
+                <h1>Sorteio de Times</h1>
+                <p class="subtitle">
+                    Cole a lista do WhatsApp, confirme os atletas, toque para definir nível e posição e gere a imagem pronta para leitura no celular — tudo no seu navegador, sem manipulação.
+                </p>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="gh-link" href="./estudio.html" style="border-color:rgba(255,212,0,0.45); color:var(--solar-yellow);">
+                <span>Estúdio Time da Rodada &rarr;</span>
+            </a>
+            <a class="gh-link" href="https://github.com/brenofcrds1993/pelada-do-farao-sorteio" target="_blank" rel="noopener noreferrer">
+                <span>Ver código no GitHub &nearr;</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="grid-layout">
+        <!-- COLUNA ESQUERDA: FLUXO DE ENTRADA -->
+        <aside>
+            <div class="card">
+                <!-- Pergunta fixa no topo: quantos atletas na linha por time -->
+                <div class="team-size-box needs-choice" id="teamSizeBox">
+                    <div class="team-size-header">
+                        <span class="section-label">Quantos atletas na linha por time?</span>
+                        <span class="team-size-hint" id="teamSizeStatus">Escolha antes de sortear</span>
+                    </div>
+                    <div class="team-size-grid" role="radiogroup" aria-label="Quantidade de atletas na linha por time">
+                        <button type="button" class="size-btn" data-size="5" aria-pressed="false">
+                            5 na linha
+                            <span class="size-sub">Formação 2-2-1</span>
+                        </button>
+                        <button type="button" class="size-btn" data-size="6" aria-pressed="false">
+                            6 na linha
+                            <span class="size-sub">Formação 2-2-2</span>
+                        </button>
+                    </div>
+                    <div class="team-size-error" id="teamSizeError">Selecione quantos atletas na linha por time (5 ou 6) para continuar.</div>
+                </div>
+
+                <!-- Escolha do método de entrada -->
+                <div class="input-tabs" role="tablist">
+                    <button type="button" class="tab-btn active" id="tabWhatsappBtn" role="tab" aria-selected="true">Colar do WhatsApp</button>
+                    <button type="button" class="tab-btn" id="tabCsvBtn" role="tab" aria-selected="false">Lista Pronta (CSV)</button>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- FLUXO 1: WHATSAPP EM 3 PASSOS                             -->
+                <!-- ========================================================= -->
+                <div id="whatsappFlow">
+                    <div class="stepper">
+                        <button type="button" class="step-pill active" id="stepPill1" data-step="1">
+                            <span class="step-num">1</span>
+                            <span>Colar</span>
+                        </button>
+                        <button type="button" class="step-pill" id="stepPill2" data-step="2">
+                            <span class="step-num">2</span>
+                            <span>Confirmar</span>
+                        </button>
+                        <button type="button" class="step-pill" id="stepPill3" data-step="3">
+                            <span class="step-num">3</span>
+                            <span>Nível/Pos</span>
+                        </button>
+                    </div>
+
+                    <!-- PASSO 1: COLAR LISTA DO WHATSAPP -->
+                    <div class="step-pane active" id="stepPane1">
+                        <form id="whatsappForm" toolname="parse_whatsapp_list_form" tooldescription="Lê a Ata Oficial copiada do WhatsApp da Pelada do Faraó, identifica os jogadores confirmados (✅) e separa os não confirmados (❌)." toolautosubmit>
+                            <div class="label-row">
+                                <label class="section-label" for="whatsappInput">Cole a mensagem da lista do grupo</label>
+                                <button type="button" class="mini-btn" id="loadWhatsappSampleBtn">Exemplo WhatsApp</button>
+                            </div>
+                            <textarea id="whatsappInput" name="whatsappMessage" required toolparamdescription="Texto completo da Ata Oficial ou lista de jogadores copiada do WhatsApp." placeholder="Cole aqui a mensagem inteira do WhatsApp...&#10;&#10;Ex:&#10;⚽ PELADA DO FARAÓ - QUINTA 20H&#10;1. Breno ✅&#10;2. João (pago)&#10;3. Pedro&#10;...&#10;Lista de espera:&#10;1. Carlos"></textarea>
+                            <div id="step1Error" class="error-msg">Não encontramos nomes suficientes. Cole a lista numerada do WhatsApp (mínimo 4 atletas).</div>
+                            <button type="submit" class="primary-btn" id="parseWhatsappBtn">Identificar Confirmados &rarr;</button>
+                        </form>
+                    </div>
+
+                    <!-- PASSO 2: CONFIRMAR ATLETAS -->
+                    <div class="step-pane" id="stepPane2">
+                        <div class="confirm-summary">
+                            <span>Confirmados: <strong id="confirmedCount">0</strong></span>
+                            <span id="confirmedTeamsPreview">—</span>
+                        </div>
+                        <p style="font-size: 12px; color: var(--muted-slate); margin-bottom: 10px;">
+                            Confira os nomes extraídos. Desmarque quem estiver na espera/fora, edite se precisar ou adicione alguém abaixo.
+                        </p>
+
+                        <div class="confirm-list" id="confirmList"></div>
+
+                        <div class="add-player-row">
+                            <input type="text" id="newPlayerNameInput" placeholder="Adicionar atleta manualmente...">
+                            <button type="button" id="addPlayerBtn">+ Add</button>
+                        </div>
+
+                        <div id="step2Error" class="error-msg">Marque pelo menos 4 atletas confirmados para continuar.</div>
+                        <div class="nav-row">
+                            <button type="button" class="back-btn" id="backToStep1Btn">&larr;</button>
+                            <button type="button" class="primary-btn" id="confirmAthletesBtn">Confirmar e Avaliar &rarr;</button>
+                        </div>
+                    </div>
+
+                    <!-- PASSO 3: COLETA RÁPIDA DE POSIÇÃO E NÍVEL + MODALIDADE -->
+                    <div class="step-pane" id="stepPane3">
+                        <div class="rating-toolbar">
+                            <span class="pos-counts" id="ratingProgress">0/0 prontos</span>
+                            <button type="button" class="mini-btn" id="fillDefaultsBtn">Completar faltantes</button>
+                        </div>
+
+                        <div class="rating-list" id="ratingList"></div>
+
+                        <span class="section-label">Modalidade do Sorteio</span>
+                        <div class="mode-selector" role="tablist">
+                            <button type="button" class="mode-btn active" data-mode="poll">
+                                Enquete (4 Opções)
+                                <span class="mode-sub">4 cenários p/ votar</span>
+                            </button>
+                            <button type="button" class="mode-btn" data-mode="direct">
+                                Sorteio Direto
+                                <span class="mode-sub">1 opção (pos + nível)</span>
+                            </button>
+                        </div>
+                        <div class="mode-desc" id="modeDescWa">
+                            Gera <strong>4 opções equilibradas (A, B, C, D)</strong> evitando repetir a mesma dupla em mais de 2 opções.
+                        </div>
+
+                        <details class="seed-box">
+                            <summary>Código de auditoria / Seed (opcional)</summary>
+                            <div class="seed-input-wrap">
+                                <input type="text" id="customSeedInputWa" placeholder="Deixe vazio para gerar aleatório">
+                                <div class="seed-hint">Deixe vazio para sorteio aleatório. Para auditar um print antigo, cole o código Seed aqui.</div>
+                            </div>
+                        </details>
+
+                        <div id="step3Error" class="error-msg">Defina posição e nível para todos os atletas (ou clique em "Completar faltantes").</div>
+                        <div class="nav-row">
+                            <button type="button" class="back-btn" id="backToStep2Btn">&larr;</button>
+                            <button type="button" class="primary-btn" id="generateFromWaBtn">Sortear Times</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- FLUXO 2: LISTA PRONTA (CSV: NOME, NÍVEL, POSIÇÃO)         -->
+                <!-- ========================================================= -->
+                <div id="csvFlow" style="display: none;">
+                    <form id="csvDrawForm" toolname="draw_teams_csv_form" tooldescription="Executa o sorteio oficial de times da Pelada do Faraó a partir de uma lista no formato Nome, Nível (1-7), Posição (zag/mei/ata)." toolautosubmit>
+                        <span class="section-label">1. Modalidade do Sorteio</span>
+                        <div class="mode-selector" role="tablist">
+                            <button type="button" class="mode-btn active" data-mode="poll">
+                                Enquete (4 Opções)
+                                <span class="mode-sub">4 cenários p/ votar</span>
+                            </button>
+                            <button type="button" class="mode-btn" data-mode="direct">
+                                Sorteio Direto
+                                <span class="mode-sub">1 opção (pos + nível)</span>
+                            </button>
+                        </div>
+                        <div class="mode-desc" id="modeDescCsv">
+                            Gera <strong>4 opções equilibradas (A, B, C, D)</strong> evitando repetir a mesma dupla em mais de 2 opções.
+                        </div>
+
+                        <div class="label-row">
+                            <label class="section-label" for="playerInput">2. Lista (Nome, Nível, Posição)</label>
+                            <button type="button" class="mini-btn" id="loadCsvSampleBtn">Carregar exemplo</button>
+                        </div>
+                        <textarea id="playerInput" name="playersCsv" required toolparamdescription="Um jogador por linha no formato: Nome, Nível (1 a 7), Posição (zag, mei ou ata)." placeholder="Um jogador por linha:&#10;Breno, 7, ata&#10;João, 5, zag&#10;Pedro, 6, mei&#10;Lucas, 4, zag&#10;Marcos, 5, mei"></textarea>
+
+                        <div class="live-stats" id="liveStats">
+                            <span>0 jogadores válidos</span>
+                            <span>—</span>
+                        </div>
+
+                        <details class="seed-box">
+                            <summary>Código de auditoria / Seed (opcional)</summary>
+                            <div class="seed-input-wrap">
+                                <input type="text" id="customSeedInputCsv" name="seed" toolparamdescription="Código Seed opcional para reproduzir um sorteio anterior." placeholder="Deixe vazio para gerar aleatório">
+                                <div class="seed-hint">Deixe vazio para sorteio aleatório. Para auditar um print antigo, cole o código Seed aqui.</div>
+                            </div>
+                        </details>
+
+                        <div id="csvError" class="error-msg">Insira pelo menos 4 jogadores no formato: Nome, Nível, Posição.</div>
+                        <button type="submit" id="generateFromCsvBtn" class="primary-btn">Processar Sorteio</button>
+                    </form>
+                </div>
+            </div>
+
+            <details class="transparency-card">
+                <summary>Como funciona o algoritmo? (Transparência)</summary>
+                <div class="transparency-body">
+                    <p>Todo o cálculo roda <strong>direto no seu navegador</strong>. Ninguém consegue interferir ou manipular o resultado:</p>
+                    <ul>
+                        <li><strong>Times de 5 ou 6 na linha:</strong> Você escolhe o formato do campo no topo da página. Se o total não for múltiplo exato, o algoritmo cria vagas de <code>CORINGA</code> distribuídas de forma igualitária (<strong>no máximo 1 coringa por time</strong> sempre que matematicamente possível) com o nível calculado automaticamente para manter o equilíbrio.</li>
+                        <li><strong>Equilíbrio de nível e posição:</strong> Roda <code>300 simulações</code> aleatórias com <code>1.000 trocas</code> de otimização cada, buscando menor diferença de nível (peso 10x) e formação ideal (<code>2-2-1</code> para 5 na linha ou <code>2-2-2</code> para 6 na linha; peso 2x).</li>
+                        <li><strong>Modo Enquete (4 opções):</strong> Seleciona 4 combinações equilibradas evitando que a mesma dupla se repita em mais de 2 opções.</li>
+                        <li><strong>Modo Sorteio Direto (1 opção):</strong> Escolhe uma única combinação entre as mais equilibradas considerando apenas posição e nível.</li>
+                        <li><strong>Memória local:</strong> Níveis e posições definidos ficam salvos apenas no seu aparelho para agilizar os próximos sorteios.</li>
+                    </ul>
+                </div>
+            </details>
+        </aside>
+
+        <!-- COLUNA DIREITA: RESULTADOS E IMAGEM MOBILE -->
+        <main>
+            <div class="export-wrapper" id="exportWrapper">
+                <div class="action-bar">
+                    <button type="button" id="shareImageBtn" class="share-btn" style="display: none;">Compartilhar Imagem</button>
+                    <button type="button" id="downloadBtn" class="action-btn">Baixar Imagem (Celular)</button>
+                    <button type="button" id="copyWhatsappBtn" class="secondary-btn">Copiar Texto (WhatsApp)</button>
+                </div>
+
+                <div class="audit-banner">
+                    <span>Semente (Seed): <span class="seed-code" id="auditSeedDisplay">—</span></span>
+                    <span id="auditMetaDisplay">300 simulações • Algoritmo verificado</span>
+                </div>
+
+                <p style="font-family: var(--font-body); font-size: 13px; color: var(--muted-slate);">
+                    A imagem gerada é formatada em <strong>alta legibilidade para celulares (WhatsApp)</strong>, com cores distintas por time e <strong>nível/posição ocultos</strong> para evitar polêmica no grupo.
+                </p>
+
+                <!-- O Board que será exportado em formato mobile-first -->
+                <div class="export-board" id="exportBoard">
+                    <div class="board-header">
+                        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABDgAAAQ4CAYAAADsEGyPAAAAtGVYSWZJSSoACAAAAAYAEgEDAAEAAAABAAAAGgEFAAEAAABWAAAAGwEFAAEAAABeAAAAKAEDAAEAAAACAAAAEwIDAAEAAAABAAAAaYcEAAEAAABmAAAAAAAAAGAAAAABAAAAYAAAAAEAAAAGAACQBwAEAAAAMDIxMAGRBwAEAAAAAQIDAACgBwAEAAAAMDEwMAGgAwABAAAA//8AAAKgBAABAAAAOAQAAAOgBAABAAAAOAQAAAAAAADMZe7wAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAFRGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSfvu78nIGlkPSdXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQnPz4KPHg6eG1wbWV0YSB4bWxuczp4PSdhZG9iZTpuczptZXRhLyc+CjxyZGY6UkRGIHhtbG5zOnJkZj0naHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyc+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpBdHRyaWI9J2h0dHA6Ly9ucy5hdHRyaWJ1dGlvbi5jb20vYWRzLzEuMC8nPgogIDxBdHRyaWI6QWRzPgogICA8cmRmOlNlcT4KICAgIDxyZGY6bGkgcmRmOnBhcnNlVHlwZT0nUmVzb3VyY2UnPgogICAgIDxBdHRyaWI6Q3JlYXRlZD4yMDI2LTA2LTIzPC9BdHRyaWI6Q3JlYXRlZD4KICAgICA8QXR0cmliOkRhdGE+eyZxdW90O2RvYyZxdW90OzomcXVvdDtEQUhNZUdYLUpUMCZxdW90OywmcXVvdDt1c2VyJnF1b3Q7OiZxdW90O1VBSENNR09XRXF3JnF1b3Q7LCZxdW90O2JyYW5kJnF1b3Q7OiZxdW90O0JBSENNSFpaa2p3JnF1b3Q7fTwvQXR0cmliOkRhdGE+CiAgICAgPEF0dHJpYjpFeHRJZD44MmE2ZGI1OS1hODg3LTRmNmMtOTUwMS1iMjU2ODdlNWI4M2Y8L0F0dHJpYjpFeHRJZD4KICAgICA8QXR0cmliOkZiSWQ+NTI1MjY1OTE0MTc5NTgwPC9BdHRyaWI6RmJJZD4KICAgICA8QXR0cmliOlRvdWNoVHlwZT4yPC9BdHRyaWI6VG91Y2hUeXBlPgogICAgPC9yZGY6bGk+CiAgIDwvcmRmOlNlcT4KICA8L0F0dHJpYjpBZHM+CiA8L3JkZjpEZXNjcmlwdGlvbj4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyc+CiAgPGRjOnRpdGxlPgogICA8cmRmOkFsdD4KICAgIDxyZGY6bGkgeG1sOmxhbmc9J3gtZGVmYXVsdCc+RGVzaWduIHNlbSBub21lIC0gMTwvcmRmOmxpPgogICA8L3JkZjpBbHQ+CiAgPC9kYzp0aXRsZT4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PScnCiAgeG1sbnM6cGRmPSdodHRwOi8vbnMuYWRvYmUuY29tL3BkZi8xLjMvJz4KICA8cGRmOkF1dGhvcj5CcmVubyBSaWJlaXJvPC9wZGY6QXV0aG9yPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczp4bXA9J2h0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8nPgogIDx4bXA6Q3JlYXRvclRvb2w+Q2FudmEgZG9jPURBSE1lR1gtSlQwIHVzZXI9VUFIQ01HT1dFcXcgYnJhbmQ9QkFIQ01IWlpranc8L3htcDpDcmVhdG9yVG9vbD4KIDwvcmRmOkRlc2NyaXB0aW9uPgo8L3JkZjpSREY+CjwveDp4bXBtZXRhPgo8P3hwYWNrZXQgZW5kPSdyJz8+gWfK9AAAIABJREFUeJzs3b+uYOd13uHN+cchlSqALM1YxRSseBW5CZYCVLGwNSMzEBKoG9+CO1fpeQFpeQMshQAOCxYCBCKlARuGKXJ7zpiH1jCSrCNofe/69noe4AdalkQxsc6e9b2gqOMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKpzncS/9xwAALZ2/fPXrpCRJkrYpfT8CQEvpX6AlSZJ0t9L3IwC0c57HW+lfoCVJknS30jckALRzfno8TP8CLUmSpLuVviEBoJ1Xv0A+Sv8CLUmSpDt2HvfTdyQAtHJ+9t7b8V+gJUmSdLc+OR6k70gAaOX81Y/eif8CLUmSpLtl4ACANxk4JEmSNszAAQBvOj99+m78F2hJkiTdLX8NDgB4k4FDkiRpwwwcAPAm/xEVSZKkDTuPe+k7EgBaMXBIkiRt2Hm8lb4jAaAVA4ckSdKGGTgA4E0GDkmSpA0zcADAm87Pnz2O/wItSZKkO5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2zs/eezv9C7QkSZLuVvqGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB0DhyRJ0n6lb0gAaMfAIUmStF/pGxIA2jFwSJIk7Vf6hgSAdgwckiRJ+5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaCd8/Nnj9O/QEuSJOlupW9IAGjHwCFJkrRf6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB1/kVFJkqT9St+QANCOgUOSJGm/0jckALRj4JAkSdqv9A0JAO0YOCRJkvYrfUMCQDsGDkmSpP1K35AA0I6BQ5Ikab/SNyQAtGPgkCRJ2q/0DQkA7Rg4JEmS9it9QwJAOwYOSZKk/UrfkADQjoFDkiRpv9I3JAC0Y+CQJEnar/QNCQDtGDgkSZL2K31DAkA7Bg5JkqT9St+QANCOgUOSJGm/0jckALRj4JAkSdqv9A0JAO0YOCRJkvYrfUMCQDsGDkmSpP1K35AA0I6BQ5Ikab/SNyQAtGPgkCRJ2q/0DQkA7Rg4JEmS9it9QwJAOwYOSZKk/UrfkADQjoFDkiRpv9I3JAC0Y+CQJEnar/QNCQDtGDgkSZL2K31DAkA7Bg5JkqT9St+QANCOgUOSJGm/0jckALRj4JAkSdqv9A0JAO0YOCRJkvYrfUMCQDsGDkmSpP1K35AA0I6BQ5Ikab/SNyQAtGPgkCRJ2q/0DQkA7Rg4JEmS9it9QwJAOwYOSZKk/UrfkADQjoFDkiRpv9I3JAC0Y+CQJEnar/QNCQDtGDgkSZL2K31DAkA7Bg5JkqT9St+QANCOgUOSJGm/0jckALRj4JAkSdqv9A0JAO0YOCRJkvYrfUMCQDvnL99/lP4FWpIkSXcrfUMCQDsGDkmSpP1K35AA0I6BQ5Ikab/SNyQAtGPgkCRJ2q/0DQkA7Rg4JEmS9it9QwJAOwYOSZKk/UrfkADQjoFDkiRpv9I3JAC0Y+CQJEnar/QNCQDtvPoF0sAhSZK0WekbEgDaOQ0ckiRJ25W+IQGgnfOz995O/wItSZKku5W+IQGgHQOHJEnSfqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2DBySJEn7lb4hAaAdA4ckSdJ+pW9IAGjn/PzZ4/Qv0JIkSbpb6RsSANoxcEiSJO1X+oYEgHYMHJIkSfuVviEBoB1/DQ5JkqT9St+QANCOgUOSJGm/0jckALRz/vL9R+lfoCVJknS30jckALRzfno8TP8CLUmSpLuVviEBoJ3zk+NB+hdoSZIk3a30DQkA7ZwfH/fTv0BLkiTpbqVvSABox8AhSZK0X+kbEgDaMXBIkiTtV/qGBIB2zvN4K/0LtCRJku5W+oYEgJbSv0BLkiTpbqXvRwBoKf0LtCRJku5W+n4EgJbSv0BLkiTpbqXvRwBoKf0LtCRt2f89voz/MUgaW/p+BICWzk+Ph+k/BoAdnf9g5JCUKf39AwAALiT9wJE0t/T3DwAAuJD0A0fS3NLfPwAA4ELSDxxJc0t//wAAgAtJP3AkzS39/QMAAC4k/cCRNLf09w8AALiQ9ANH0tzS3z8AAOBC0g8cSXNLf/8AAIALST9wJM0t/f0DAAAuJP3AkTS39PcPAAC4kPQDR9Lc0t8/AADgQtIPHElzS3//AACAC0k/cCTNLf39AwAALiT9wJE0t/T3DwAAuJD0A0fS3NLfPwAA4ELSDxxJc0t//wAAgAtJP3AkzS39/QMAAC4k/cCRNLf09w8AALiQ9ANH0tzS3z8AAOBC0g8cSXNLf/8AAIALST9wJM0t/f0DAAAuJP3AkTS39PcPAAC4kPQDR9Lc0t8/AADgQtIPHElzS3//AACAC0k/cCTNLf39AwAALiT9wJE0t/T3DwAAuJD0A0fS3NLfPwAA4ELSDxxJc0t//wAAgAtJP3AkzS39/QMAAC7iPI+30g8cSXNLfwMBAICLMHBISpb+BgIAABdh4JCULP0NBAAALsLAISlZ+hsIAABcxHke99IPHElzS38DAQCAizBwSEqW/gYCAAAXYeCQlCz9DQQAAC7CwCEpWfobCAAAXISBQ1Ky9DcQAAC4CAOHpGTpbyAAAHARBg5JydLfQAAA4CIMHJKSpb+BAADARZwfH/fTDxxJc0t/AwEAgIswcEhKlv4GAgAAF2HgkJQs/Q0EAAAuwsAhKVn6GwgAAFyEgUNSsvQ3EAAAuAgDh6Rk6W8gAABwEQYOScnS30AAAOAiDBySkqW/gQAAwEWc53Ev/cCRNLf0NxAAALgIA4ekZOlvIAAAcBEGDknJ0t9AAADgIgwckpKlv4EAAMBFGDgkJUt/AwEAgIswcEhKlv4GAgAAF2HgkJQs/Q0EAAAu4vz4uJ9+4EiaW/obCAAAXISBQ1Ky9DcQAAC4CAOHpGTpbyAAAHARBg5JydLfQAAA4CIMHJKSpb+BAADARRg4JCVLfwMBAICLMHBISpb+BgIAABdh4JCULP0NBAAALsLAISlZ+hsIAABchIFDUrL0NxAAALgIA4ekZOlvIAAAcBEGDknJ0t9AAADgIgwckpKlv4EAAMBFGDgkJUt/AwEAgIswcEhKlv4GAoN9/pNnjz97/t7b500vnz3+1Uc/eue8/du/9b//7W7+Mb+rX3/49N0/pi9+/oPvScn+s3+P/qn/Hv/3n5fjwavunR8c99M/38BMBg5JydLfQGCo8+X7j86/fnpK+rP39evfPn/v7fTPOTCPgUNSsvQ3EBiswUNQul4/e/LlzW/TP9/ATAYOScnS30BgqPPD42H8IShdsZ89+c3Nb9M/48BM53ncSz9wJM0t/Q0Ehnr91wxIPwSlK/bTJ6//Iyrpn3FgJgOHpGTpbyAw1Bc//sH34g9B6Yp9M3C8+hX+rfTPOTCPgUNSsvQ3EBjKwCEV9dMnX73+7cvjQfrnHJjHwCEpWfobCAxl4JCKen47cLz/KP1zDsxj4JCULP0NBIY6DRxSTbcDh/+aWCDAwCEpWfobCAx1/tzAIZVk4ACCDBySkqW/gcBQBg6pKAMHEGTgkJQs/Q0EhjJwSEUZOICg8+PjfvqBI2lu6W8gMJSBQyrKwAEEGTgkJUt/A4GhDBxSUS8MHECOgUNSsvQ3EBjKwCEV9eLJb17/1sABBBg4JCVLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCKuh04Xr7/KP1zDsxj4JCULP0NBIYycEhFGTiAIAOHpGTpbyAwlIFDKup24PjweJj+OQfmMXBISpb+BgJDGTikogwcQJCBQ1Ky9DcQGMrAIRX17X9E5XiQ/jkH5jFwSEqW/gYCQxk4pKIMHECQgUNSsvQ3EBjKwCEVZeAAggwckpKlv4HAUAYOqajbgeOD43765xyYx8AhKVn6GwgMZeCQijJwAEEGDknJ0t9AYCgDh1SUgQMIMnBISpb+BgJDGTikogwcQJCBQ1Ky9DcQGOr8sYFDKsnAAQQZOCQlS38DgaEMHFJRBg4gyMAhKVn6GwgMZeCQijJwAEEGDknJ0t9AYCgDh1SUgQMIMnBISpb+BgJDGTikogwcQJCBQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pKAMHEGTgkJQs/Q0EhjJwSEUZOIAgA4ekZOlvIDCUgUMq6nbgeHk8SP+cA/MYOCQlS38DgaEMHFJRBg4gyMAhKVn6GwgMZeCQijJwAEEGDknJ0t9AYCgDh1SUgQMIMnBISpb+BgJDGTikogwcQJCBQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pqBdPvnr9WwMHEGDgkJQs/Q0EhjJwSEU9N3AAOQYOScnS30BgKAOHVJSBAwgycEhKlv4GAkMZOKSiDBxAkIFDUrL0NxAYysAhFWXgAIIMHJKSpb+BwFAGDqkoAwcQZOCQlCz9DQSGMnBIRRk4gCADh6Rk6W8gMJSBQyrKwAEEGTgkJUt/A4GhDBxSUQYOIMjAISlZ+hsIDGXgkIoycABBBg5JydLfQGAoA4dUlIEDCDJwSEqW/gYCQxk4pKJuB44Pjvvpn3NgHgOHpGTpbyAwlIFDKsrAAQQZOCQlS38DgaEMHFJRBg4gyMAhKVn6GwgMZeCQijJwAEEGDknJ0t9AYCgDh1TUTw0cQI6BQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pKAMHEGTgkJQs/Q0EhjJwSEUZOIAgA4ekZOlvIDCUgUMqysABBBk4JCVLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCKMnAAQQYOScnS30BgKAOHVJSBAwgycEhKlv4GAkMZOKSibgeOl8e99M85MI+BQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pKAMHEGTgkJQs/Q0EhjJwSEUZOIAgA4ekZOlvIDCUgUMqysABBBk4JCVLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCKMnAAQQYOScnS30BgKAOHVJSBAwgycEhKlv4GAkMZOKSiDBxAkIFDUrL0NxAYysAhFfX8m4Hjg+N++uccmMfAISlZ+hsIDGXgkIoycABBBg5JydLfQGAoA4dUlIEDCDJwSEqW/gYCQxk4pKIMHECQgUNSsvQ3EBjKwCEVZeAAggwckpKlv4HAUAYOqSgDBxBk4JCULP0NBIYycEhFGTiAIAOHpGTpbyAwlIFDKsrAAQQZOCQlS38DgaEMHFJRBg4gyMAhKVn6GwgMZeCQijJwAEEGDknJ0t9AYCgDh1SUgQMIMnBISpb+BgJDGTikogwcQJCBQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pKAMHEGTgkJQs/Q0EhjJwSEUZOIAgA4ekZOlvIDCUgUMqysABBBk4JCVLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCKMnAAQQYOScnS30BgKAOHVJSBAwgycEhKlv4GAkMZOKSibgeOl8eD9M85MI+BQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pKAMHEHR+cjxIP3AkzS39DQSGMnBIRRk4gCADh6Rk6W8gMJSBQyrKwAEEGTgkJUt/A4GhDBxSUQYOIMjAISlZ+hsIDGXgkIoycABBBg5JydLfQGAoA4dUlIEDCDJwSEqW/gYCQxk4pKIMHECQgUNSsvQ3EBjKwCEVZeAAggwckpKlv4HAUAYOqSgDBxB0fno8TD9wJM0t/Q0EhjJwSEUZOIAgA4ekZOlvIDCUgUMqysABBBk4JCVLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCKemHgAHIMHJKSpb+BwFAGDqmo24Hjw+Nh+uccmMfAISlZ+hsIDGXgkIp68eQ3r39r4AACDBySkqW/gcBQBg6pKAMHEGTgkJQs/Q0EhjJwSEUZOIAgA4ekZOlvIDCUgUMqysABBBk4JCVLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCKMnAAQQYOScnS30BgKAOHVJSBAwgycEhKlv4GAkMZOKSiDBxAkIFDUrL0NxAYysAhFWXgAIIMHJKSpb+BwFAGDqkoAwcQZOCQlCz9DQSGMnBIRd0OHC+PB+mfc2AeA4ekZOlvIDCUgUMqysABBJ2fHA/SDxxJc0t/A4GhDBxSUQYOIMjAISlZ+hsIDGXgkIoycABBBg5JydLfQGAoA4dUlIEDCDJwSEqW/gYCQxk4pKJuB44Pjvvpn3NgHgOHpGTpbyAwlIFDKsrAAQSdHx/30w8cSXNLfwOBoQwcUlEGDiDIwCEpWfobCAxl4JCK8tfgAIIMHJKSpb+BwFAGDqkoAwcQZOCQlCz9DQSGMnBIRRk4gKDzPO6lHziS5pb+BgJDGTikogwcQJCBQ1Ky9DcQGMrAIRVl4ACCDBySkqW/gcBQBg6pqNuB48PjYfrnHJjHwCEpWfobCAxl4JCK+o8/g+NR+uccmMfAISlZ+hsIDGXgkIoycABBBg5JydLfQGAoA4dU1O3A8fx4O/1zDszjvyZWUrL0NxAYysAhFfXtn8Hx7HH65xyYx8AhKVn6GwgMZeCQirodOD760Tvpn3NgnvOT40H6gSNpbulvIDCUgUMq6sWTr17/1sABBLx6YDxKP3AkzS39DQSGMnBIRT3/ZuB4+fTd9M85MM9p4JAULP0NBIYycEhFPfdncAA5p4FDUrD0NxAYysAhFXU7cPyd/xYVYD1/DQ5JydLfQGAoA4dU1O1fZPTvj4fpn3NgHv8tKpKSpb+BwFAGDqmon93+18Qej9I/58A8p/+IiqRg6W8gMJSBQyrqZuB4/vSr8+VxL/1zDsyUfuBImlv6+wcMZeCQivqbJ1+ev3jyz9/+rN386eIvj3uvf3v7P992+7/7bjf/Gfrvdvv3na/+eX+oP+b3ddunx8M794d+f3+O33+iu/y/STNa+e+l3/55/Y+f5bdu+p2/ft/8fbc/2zf/mjd/xsZnx9vn588ef/uPafDIkTSzFe8YgP+PgUMq6ubP4PjF9/85fWBIkiStLv3GAYYycEiF/Y/v/0v6wJAkSVpd+o0DDGXgkAp78cOv0geGJEnS6tJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEgiUkRxAAAPTklEQVTFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGAoA4dUXIMjQ5IkaWXpNw4wlIFDKq7BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQxk4pOIaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChDBxScQ2ODEmSpJWl3zjAUAYOqbgGR4YkSdLK0m8cYCgDh1RcgyNDkiRpZek3DjCUgUMqrsGRIUmStLL0GwcYysAhFdfgyJAkSVpZ+o0DDGXgkIprcGRIkiStLP3GAYYycEjFNTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAob4wcEi1NTgyJEmSVpZ+4wBDGTik4hocGZIkSStLv3GAoQwcUnENjgxJkqSVpd84wFAGDqm4BkeGJEnSytJvHGCo//dX3/8v8QegdOUaHBmSJEkrS79xgKEMHFJxDY4MSZKklaXfOMBQBg6puAZHhiRJ0srSbxxgKAOHVFyDI0OSJGll6TcOMJSBQyquwZEhSZK0svQbBxjKwCEV1+DIkCRJWln6jQMMZeCQimtwZEiSJK0s/cYBhjJwSMU1ODIkSZJWln7jAEMZOKTiGhwZkiRJK0u/cYChvvjxD74XfwBKV67BkSFJkrSy9BsHGMrAIRXX4MiQJElaWfqNAwxl4JCKa3BkSJIkrSz9xgGGMnBIxTU4MiRJklaWfuMAQ50fPn03/gCUrlyDI0OSJGll6TcOMNT5k2eP4w9A6co1ODIkSZJWln7jAEOdL48H3zzEvo4/BKUr1uDIkCRJWln6jQMMdb487r1+hP3s6W/iD0Hpav33v/jX9IEhSZK0tP9zfJV+4wCDvX6IvTBwSH/WPvrhl+cv/us/xY8MSZKkdX19fnb8a/p9Awz17Z/B8eIvvzr9x1SkP0dfn8+ffnX+z6f/cv7tD/+xwaEhSZJU3dfnPxxf3vzZGzd/O/3GAfjW+cFx//xvx4M3+vB4+EYfHI++7bt/33f/uTe/v9/1+/zP/jW++6+zS8+Pt/9gf9Lv4z39kX3+k2eP/5Ru/rmffdObv8/j29/nrz760Tu//vDpuzd98fMffO+22//dr18+fff86Hjn9f/Nbv76Nh+/+r/l/zoen//71d+++Z9v+vTVv68/efX33fbxq5+Nm87j3nd66/f03X/cH9ftv853++0/lttu/hh/X3f9x0/vd/3/V3Vd/7h26/f9zFT3p/6MZ/t936vLlL7NAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg39qDAxIAAAAAQf9ftyNQAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIC9AFBWx6VyEG8sAAAAAElFTkSuQmCC" alt="JogaData Logo" style="height: 46px; margin-bottom: 8px;">
+                        <div class="board-kicker">PELADA DO FARAÓ</div>
+                        <h2 id="boardTitle">SORTEIO OFICIAL DE TIMES</h2>
+                        <div class="board-meta" id="boardMeta">SEED: —</div>
+                    </div>
+                    <div class="scenarios-grid mode-poll" id="scenariosContainer"></div>
+                    <div class="board-footer">
+                        <span>Sorteio 100% auditável • Pelada do Faraó</span>
+                        <span id="boardFooterSeed">SEED: —</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="waitingState" class="waiting-card">
+                <strong>PRONTO PARA O SORTEIO</strong>
+                Cole a lista do WhatsApp ao lado, confirme os atletas e toque para marcar posição e nível. Em segundos você terá a imagem pronta para mandar no grupo.
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <span>Pelada do Faraó • Powered by JogaData</span>
+        <span>100% client-side • <a href="https://github.com/brenofcrds1993/pelada-do-farao-sorteio" target="_blank" rel="noopener noreferrer">Código-fonte aberto no GitHub</a></span>
+    </footer>
+</div>
+
+<div class="toast" id="toast">Pronto!</div>
+
+<script>
+    // =========================================================================
+    // CONSTANTES E MEMÓRIA LOCAL DE ATLETAS (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'pelada_farao_player_profiles_v1';
+    const TEAM_ACCENTS = ['#FFD400', '#38BDF8', '#4ADE80', '#FF6B1A', '#C084FC', '#F472B6'];
+
+    function normalizeKey(name) {
+        return name
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9 ]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function loadSavedProfiles() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        } catch {
+            return {};
+        }
+    }
+
+    function savePlayerProfile(name, pos, skill) {
+        const key = normalizeKey(name);
+        if (!key) return;
+        const profiles = loadSavedProfiles();
+        profiles[key] = { pos, skill };
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+        } catch {
+            // Ignora erro de quota
+        }
+    }
+
+    // =========================================================================
+    // PRNG DETERMINÍSTICO (Mulberry32) PARA AUDITORIA POR SEED
+    // =========================================================================
+    function hashSeed(str) {
+        let h = 1779033703 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+            h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+            h = (h << 13) | (h >>> 19);
+        }
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return (h ^ (h >>> 16)) >>> 0;
+    }
+
+    function createRng(seedStr) {
+        let a = hashSeed(seedStr);
+        return function () {
+            a |= 0;
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    function generateRandomSeed() {
+        const arr = new Uint32Array(1);
+        if (window.crypto && window.crypto.getRandomValues) {
+            window.crypto.getRandomValues(arr);
+        } else {
+            arr[0] = Math.floor(Math.random() * 1000000000);
+        }
+        const code = (arr[0] % 900000 + 100000).toString();
+        return `FARAO-${code}`;
+    }
+
+    function shuffleWithRng(array, rng) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function getColorForId(id) {
+        if (!id) return '#FF6B1A';
+        const hues = [0, 210, 120, 270, 60, 330, 180, 30, 240, 150, 300, 90, 15, 195, 255, 75, 345, 135, 285, 45, 225, 315, 105, 165, 360];
+        const hue = hues[(id - 1) % hues.length];
+        return `hsl(${hue}, 75%, 65%)`;
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // PARSER INTELIGENTE DE LISTA DO WHATSAPP (INCLUINDO ATA OFICIAL DO FARAÓ)
+    // =========================================================================
+    function parseWhatsAppMessage(rawText) {
+        const lines = rawText.split('\n');
+        const extracted = [];
+        const seenKeys = new Set();
+
+        let currentSection = '';
+        let inSecondarySection = false;
+
+        // Verifica se a lista usa marcação explícita de confirmação (✅ / ❌)
+        const numberedLineRe = /^\s*\d{1,2}\s*[\.\-\)\:\–\—]\s*(.*)$/;
+        const bulletLineRe = /^\s*[-•]\s+(.+)$/;
+        const hasNumberedLines = lines.some(l => numberedLineRe.test(l));
+        const hasExplicitCheckmarks = /[✅✔️☑]|❌|\bconfirmado\b|\bn[aã]o\s+confirmou\b/i.test(rawText);
+
+        const skipHeaderRe = /(https?:\/\/|pix\b|chave\s*:|r\$\s*\d|valor\s*:|mensalidade|regras\s+da\s+pelada|toler[aâ]ncia|camisas\s*:|multa\s+de|advert[eê]ncia|hor[aá]rio\s*:|instagram)/i;
+
+        for (let rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) continue;
+
+            const plain = line.replace(/[*_~`]/g, '').trim();
+
+            // Detecta cabeçalhos de seção (Mensalistas, Lista de Prioridade, Diaristas, Espera, Fora)
+            if (!numberedLineRe.test(line)) {
+                if (/\bmensalistas?\b/i.test(plain) && !/confirmam|afastado/i.test(plain)) {
+                    currentSection = 'Mensalista';
+                    inSecondarySection = false;
+                    continue;
+                }
+                if (/\blista\s+de\s+prioridade\b|\bprioridade\b/i.test(plain)) {
+                    currentSection = 'Prioridade';
+                    inSecondarySection = false;
+                    continue;
+                }
+                if (/\bdiaristas?\b/i.test(plain) && !/confirmam/i.test(plain)) {
+                    currentSection = 'Diarista';
+                    inSecondarySection = false;
+                    continue;
+                }
+                if (/\b(lista\s+de\s+espera|espera|reservas?|suplentes?|fora|desistentes?|n[aã]o\s+v[aã]o|ausentes?|goleiros?)\b/i.test(plain)) {
+                    inSecondarySection = true;
+                    if (/goleiro/i.test(plain)) currentSection = 'Goleiro';
+                    else if (/fora|desist|ausent|n[aã]o/i.test(plain)) currentSection = 'Fora';
+                    else currentSection = 'Espera';
+                    continue;
+                }
+            }
+
+            // Extrai apenas linhas numeradas (ou bullets se a mensagem não tiver numeração)
+            const match = hasNumberedLines ? line.match(numberedLineRe) : line.match(bulletLineRe);
+            if (!match) continue;
+
+            const rawItem = match[1].trim();
+            if (!rawItem) continue;
+            if (skipHeaderRe.test(rawItem)) continue;
+
+            // Detecta status de confirmação na linha
+            const hasCross = /❌|🚫|\bn[aã]o\s+confirmou\b|\bn[aã]o\s+vai\b|\bdesist/i.test(rawItem);
+            const hasCheck = /✅|✔️|☑|\bconfirmado\b/i.test(rawItem);
+
+            let isConfirmed;
+            let statusTag = currentSection;
+            if (hasCross) {
+                isConfirmed = false;
+                statusTag = 'Não vai ❌';
+            } else if (hasCheck) {
+                isConfirmed = !inSecondarySection || currentSection === 'Prioridade' || currentSection === 'Diarista';
+            } else if (hasExplicitCheckmarks) {
+                // Se a lista usa ✅/❌ e essa linha não tem ✅, entra desmarcada para conferência
+                isConfirmed = false;
+                statusTag = currentSection ? `${currentSection} (s/ ✅)` : 'Sem ✅';
+            } else {
+                isConfirmed = !inSecondarySection;
+            }
+
+            // Limpa nome removendo emojis, marcações de pagamento e palavras de status
+            let candidate = rawItem
+                .replace(/[*_~`]/g, '')
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, ' ')
+                .replace(/\((pago|pg|confirmado|ok|mensalista|avulso|convidado|goleiro|gol)\)/gi, ' ')
+                .replace(/\b(n[aã]o\s+confirmou|confirmado|pago|pg)\b/gi, ' ')
+                .replace(/^[\-\–\—\.\:\s]+/, '')
+                .replace(/[\-\–\—\.\:\s]+$/, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (!candidate || candidate.length < 2) continue;
+            if (/^\d+$/.test(candidate)) continue;
+
+            const key = normalizeKey(candidate);
+            if (!key || seenKeys.has(key)) continue;
+            seenKeys.add(key);
+
+            const profiles = loadSavedProfiles();
+            const saved = profiles[key];
+
+            extracted.push({
+                uid: `p_${Date.now()}_${extracted.length}`,
+                name: candidate,
+                confirmed: isConfirmed,
+                tag: statusTag,
+                isWaitlistOrOut: !isConfirmed,
+                pos: saved ? saved.pos : '',
+                skill: saved ? saved.skill : null,
+                fromMemory: Boolean(saved)
+            });
+        }
+
+        // Ordena: confirmados primeiro, depois não confirmados / espera
+        extracted.sort((a, b) => Number(b.confirmed) - Number(a.confirmed));
+        return extracted;
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL DA UI
+    // =========================================================================
+    let currentMode = 'poll'; // 'poll' | 'direct'
+    let currentTeamSize = null; // 5 | 6 (usuário escolhe na página)
+    let currentStep = 1;
+    let waCandidates = [];
+    let lastDrawResult = null;
+
+    function getPositionTargets(teamSize) {
+        if (teamSize === 6) return { zag: 2, mei: 2, ata: 2 };
+        return { zag: 2, mei: 2, ata: 1 }; // padrão 5 na linha
+    }
+
+    function setTeamSize(size) {
+        const parsed = Number(size);
+        if (![5, 6].includes(parsed)) return;
+        currentTeamSize = parsed;
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            const active = Number(btn.dataset.size) === parsed;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+        const box = document.getElementById('teamSizeBox');
+        box.classList.remove('needs-choice');
+        document.getElementById('teamSizeError').style.display = 'none';
+        const t = getPositionTargets(parsed);
+        document.getElementById('teamSizeStatus').textContent = `${parsed} na linha (${t.zag}-${t.mei}-${t.ata})`;
+        updateConfirmSummary();
+        updateCsvLiveStats();
+    }
+
+    function ensureTeamSizeSelected() {
+        if (currentTeamSize && [5, 6].includes(currentTeamSize)) return true;
+        const box = document.getElementById('teamSizeBox');
+        box.classList.add('needs-choice');
+        document.getElementById('teamSizeError').style.display = 'block';
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Escolha quantos atletas na linha (5 ou 6)!');
+        return false;
+    }
+
+    document.querySelectorAll('.size-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTeamSize(btn.dataset.size));
+    });
+
+    // Abas WhatsApp vs CSV
+    const tabWhatsappBtn = document.getElementById('tabWhatsappBtn');
+    const tabCsvBtn = document.getElementById('tabCsvBtn');
+    const whatsappFlow = document.getElementById('whatsappFlow');
+    const csvFlow = document.getElementById('csvFlow');
+
+    tabWhatsappBtn.addEventListener('click', () => {
+        tabWhatsappBtn.classList.add('active');
+        tabCsvBtn.classList.remove('active');
+        whatsappFlow.style.display = 'block';
+        csvFlow.style.display = 'none';
+    });
+
+    tabCsvBtn.addEventListener('click', () => {
+        tabCsvBtn.classList.add('active');
+        tabWhatsappBtn.classList.remove('active');
+        csvFlow.style.display = 'block';
+        whatsappFlow.style.display = 'none';
+    });
+
+    // Sincroniza modalidade entre os dois fluxos
+    function setMode(mode) {
+        currentMode = mode;
+        const isPoll = mode === 'poll';
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+        const descHtml = isPoll
+            ? 'Gera <strong>4 opções equilibradas (A, B, C, D)</strong> para enquete no grupo, evitando repetir a mesma dupla em mais de 2 opções.'
+            : 'Gera <strong>1 única opção oficial</strong> de times equilibrados, considerando apenas <strong>posição e nível</strong> (sem enquete).';
+        document.getElementById('modeDescWa').innerHTML = descHtml;
+        document.getElementById('modeDescCsv').innerHTML = descHtml;
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    // Navegação do Stepper (Passos 1 -> 2 -> 3)
+    function goToStep(step) {
+        currentStep = step;
+        [1, 2, 3].forEach(n => {
+            const pane = document.getElementById(`stepPane${n}`);
+            const pill = document.getElementById(`stepPill${n}`);
+            pane.classList.toggle('active', n === step);
+            pill.classList.toggle('active', n === step);
+            pill.classList.toggle('done', n < step);
+        });
+    }
+
+    document.querySelectorAll('.step-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+            const target = parseInt(pill.dataset.step, 10);
+            if (target === 1) goToStep(1);
+            else if (target === 2 && waCandidates.length > 0) goToStep(2);
+            else if (target === 3 && waCandidates.filter(c => c.confirmed).length >= 4) {
+                renderRatingList();
+                goToStep(3);
+            }
+        });
+    });
+
+    // PASSO 1: Exemplo WhatsApp (formato real da Ata Oficial da Pelada do Faraó)
+    document.getElementById('loadWhatsappSampleBtn').addEventListener('click', () => {
+        document.getElementById('whatsappInput').value = [
+            'PELADA DO FARAÓ – ATA OFICIAL',
+            '📅 Quinta-feira: 26/11/2026 | ⏰ 21:00 às 23:00',
+            '',
+            '👥 MENSALISTAS – 20',
+            '01 - Bráulio 🚑💰❌',
+            '02 - Breno 💰✅️',
+            '03 - Caio Vaz 💰✅',
+            '04 - Danilove 💰✅',
+            '05 - Fabiano 💰❌',
+            '06 - Goiaba 💰❌',
+            '07 - Guiga 💰 ✅',
+            '08 - Igor Fred Mercury 💰❌',
+            '09 - Índio ✅',
+            '10 - João Momoxi💰❌',
+            '11 - Leo Bomba 💰✅',
+            '12 - Matheusinho 💰✅',
+            '13 - Peuh Presida 💰✅',
+            '14 - Rodrigo Diarista 💰✅',
+            '15 - Sam💰❌',
+            '16 - Veras ❌',
+            '17 - Welton 💰❌',
+            '18 - Ygor💰✅',
+            '19 - Yushin 💰✅️',
+            '20 - Zaca ✅',
+            '',
+            '⭐ LISTA DE PRIORIDADE',
+            '01 -Wilker ✅ confirmado',
+            '02 - Juninho ✅ confirmado 💰',
+            '03 - ',
+            '',
+            '⚽ DIARISTAS',
+            '01 - Artur✅ confirmado 💰',
+            '02 - Laerciano ✅ confirmado 💰',
+            '03 - Léo negao✅ confirmado 💰',
+            '04 -Yuri ✅ confirmado 💰',
+            '05 - Ton✅ confirmado',
+            '06 - Jojo ❌',
+            '07 - Leão ❌ não confirmou',
+            '08 - Noé ✅ confirmado'
+        ].join('\n');
+        showToast('Ata de exemplo da Pelada do Faraó carregada!');
+    });
+
+    document.getElementById('parseWhatsappBtn').addEventListener('click', () => {
+        const raw = document.getElementById('whatsappInput').value;
+        const parsed = parseWhatsAppMessage(raw);
+        const err = document.getElementById('step1Error');
+
+        if (parsed.length < 4) {
+            err.style.display = 'block';
+            return;
+        }
+        err.style.display = 'none';
+        waCandidates = parsed;
+        renderConfirmList();
+        goToStep(2);
+    });
+
+    // PASSO 2: Renderização e Confirmação dos Atletas
+    function updateConfirmSummary() {
+        const confirmed = waCandidates.filter(c => c.confirmed);
+        document.getElementById('confirmedCount').textContent = confirmed.length;
+        if (confirmed.length === 0) {
+            document.getElementById('confirmedTeamsPreview').textContent = '—';
+            return;
+        }
+        if (!currentTeamSize) {
+            document.getElementById('confirmedTeamsPreview').textContent = 'Escolha 5 ou 6 na linha acima';
+            return;
+        }
+        const numTeams = Math.ceil(confirmed.length / currentTeamSize);
+        const coringas = (numTeams * currentTeamSize) - confirmed.length;
+        const cTxt = coringas > 0 ? ` + ${coringas} coringa${coringas > 1 ? 's' : ''}` : '';
+        document.getElementById('confirmedTeamsPreview').textContent = `${numTeams} time${numTeams > 1 ? 's' : ''} (${currentTeamSize} na linha)${cTxt}`;
+    }
+
+    function renderConfirmList() {
+        const listEl = document.getElementById('confirmList');
+        listEl.innerHTML = '';
+
+        waCandidates.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = `confirm-item ${item.confirmed ? '' : 'unchecked'}`;
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = item.confirmed;
+            checkbox.addEventListener('change', () => {
+                waCandidates[idx].confirmed = checkbox.checked;
+                row.classList.toggle('unchecked', !checkbox.checked);
+                updateConfirmSummary();
+            });
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = item.name;
+            input.addEventListener('input', () => {
+                waCandidates[idx].name = input.value;
+            });
+
+            row.appendChild(checkbox);
+            row.appendChild(input);
+
+            if (item.tag) {
+                const badge = document.createElement('span');
+                badge.className = `tag-badge ${item.confirmed ? 'saved' : 'waitlist'}`;
+                badge.textContent = item.tag;
+                row.appendChild(badge);
+            } else if (item.fromMemory) {
+                const badge = document.createElement('span');
+                badge.className = 'tag-badge saved';
+                badge.textContent = 'salvo';
+                row.appendChild(badge);
+            }
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-row-btn';
+            removeBtn.title = 'Remover';
+            removeBtn.textContent = '×';
+            removeBtn.addEventListener('click', () => {
+                waCandidates.splice(idx, 1);
+                renderConfirmList();
+            });
+
+            row.appendChild(removeBtn);
+            listEl.appendChild(row);
+        });
+
+        updateConfirmSummary();
+    }
+
+    document.getElementById('addPlayerBtn').addEventListener('click', () => {
+        const input = document.getElementById('newPlayerNameInput');
+        const name = input.value.trim();
+        if (!name) return;
+        const profiles = loadSavedProfiles();
+        const saved = profiles[normalizeKey(name)];
+        waCandidates.push({
+            uid: `p_${Date.now()}_${waCandidates.length}`,
+            name,
+            confirmed: true,
+            tag: '',
+            pos: saved ? saved.pos : '',
+            skill: saved ? saved.skill : null,
+            fromMemory: Boolean(saved)
+        });
+        input.value = '';
+        renderConfirmList();
+    });
+
+    document.getElementById('newPlayerNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('addPlayerBtn').click();
+        }
+    });
+
+    document.getElementById('backToStep1Btn').addEventListener('click', () => goToStep(1));
+
+    document.getElementById('confirmAthletesBtn').addEventListener('click', () => {
+        const confirmed = waCandidates.filter(c => c.confirmed && c.name.trim());
+        const err = document.getElementById('step2Error');
+        if (confirmed.length < 4) {
+            err.style.display = 'block';
+            return;
+        }
+        err.style.display = 'none';
+        renderRatingList();
+        goToStep(3);
+    });
+
+    // PASSO 3: Coleta Rápida de Posição e Nível
+    function updateRatingProgress() {
+        const confirmed = waCandidates.filter(c => c.confirmed && c.name.trim());
+        const ready = confirmed.filter(c => c.pos && c.skill);
+        const z = confirmed.filter(c => c.pos === 'zag').length;
+        const m = confirmed.filter(c => c.pos === 'mei').length;
+        const a = confirmed.filter(c => c.pos === 'ata').length;
+        document.getElementById('ratingProgress').innerHTML =
+            `<strong>${ready.length}/${confirmed.length}</strong> prontos • Z:${z} M:${m} A:${a}`;
+    }
+
+    function renderRatingList() {
+        const listEl = document.getElementById('ratingList');
+        listEl.innerHTML = '';
+
+        const confirmed = waCandidates.filter(c => c.confirmed && c.name.trim());
+
+        confirmed.forEach((athlete) => {
+            const card = document.createElement('div');
+            const isComplete = Boolean(athlete.pos && athlete.skill);
+            card.className = `rating-card ${isComplete ? 'complete' : ''}`;
+
+            const head = document.createElement('div');
+            head.className = 'rating-card-head';
+            head.innerHTML = `<span class="rating-name">${escapeHtml(athlete.name)}</span>${athlete.fromMemory ? '<span class="tag-badge saved">lembrado</span>' : ''}`;
+
+            const controls = document.createElement('div');
+            controls.className = 'rating-controls';
+
+            // Botões de Posição
+            const posGroup = document.createElement('div');
+            posGroup.className = 'pos-group';
+            [
+                { code: 'zag', label: 'ZAG' },
+                { code: 'mei', label: 'MEI' },
+                { code: 'ata', label: 'ATA' }
+            ].forEach(({ code, label }) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `pos-chip ${athlete.pos === code ? 'active' : ''}`;
+                btn.dataset.pos = code;
+                btn.textContent = label;
+                btn.addEventListener('click', () => {
+                    athlete.pos = code;
+                    posGroup.querySelectorAll('.pos-chip').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (athlete.pos && athlete.skill) {
+                        card.classList.add('complete');
+                        savePlayerProfile(athlete.name, athlete.pos, athlete.skill);
+                    }
+                    updateRatingProgress();
+                });
+                posGroup.appendChild(btn);
+            });
+
+            // Botões de Nível (1 a 7)
+            const skillGroup = document.createElement('div');
+            skillGroup.className = 'skill-group';
+            for (let lvl = 1; lvl <= 7; lvl++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `skill-chip ${athlete.skill === lvl ? 'active' : ''}`;
+                btn.textContent = String(lvl);
+                btn.addEventListener('click', () => {
+                    athlete.skill = lvl;
+                    skillGroup.querySelectorAll('.skill-chip').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (athlete.pos && athlete.skill) {
+                        card.classList.add('complete');
+                        savePlayerProfile(athlete.name, athlete.pos, athlete.skill);
+                    }
+                    updateRatingProgress();
+                });
+                skillGroup.appendChild(btn);
+            }
+
+            controls.appendChild(posGroup);
+            controls.appendChild(skillGroup);
+            card.appendChild(head);
+            card.appendChild(controls);
+            listEl.appendChild(card);
+        });
+
+        updateRatingProgress();
+    }
+
+    document.getElementById('fillDefaultsBtn').addEventListener('click', () => {
+        const confirmed = waCandidates.filter(c => c.confirmed && c.name.trim());
+        const positions = ['zag', 'mei', 'ata'];
+        let pIdx = 0;
+        confirmed.forEach(a => {
+            if (!a.pos) {
+                a.pos = positions[pIdx % positions.length];
+                pIdx++;
+            }
+            if (!a.skill) a.skill = 4;
+            savePlayerProfile(a.name, a.pos, a.skill);
+        });
+        renderRatingList();
+        showToast('Faltantes preenchidos com padrão equilibrado!');
+    });
+
+    document.getElementById('backToStep2Btn').addEventListener('click', () => goToStep(2));
+
+    document.getElementById('generateFromWaBtn').addEventListener('click', () => {
+        if (!ensureTeamSizeSelected()) return;
+        const confirmed = waCandidates.filter(c => c.confirmed && c.name.trim());
+        const incomplete = confirmed.filter(c => !c.pos || !c.skill);
+        const err = document.getElementById('step3Error');
+
+        if (incomplete.length > 0) {
+            err.style.display = 'block';
+            return;
+        }
+        err.style.display = 'none';
+
+        const players = confirmed.map((a, idx) => ({
+            id: idx + 1,
+            name: a.name.trim(),
+            skill: Number(a.skill),
+            pos: a.pos,
+            color: getColorForId(idx + 1)
+        }));
+
+        const typedSeed = document.getElementById('customSeedInputWa').value.trim();
+        executeDraw(players, typedSeed, currentTeamSize);
+    });
+
+    // =========================================================================
+    // FLUXO 2: CSV DIRETO
+    // =========================================================================
+    const playerInput = document.getElementById('playerInput');
+    const liveStats = document.getElementById('liveStats');
+
+    function parseCsvPlayers(input) {
+        const players = [];
+        const lines = input.split('\n');
+        let idCounter = 1;
+
+        for (let line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            const parts = trimmed.split(/[,;\t]+/);
+            if (parts.length >= 3) {
+                const name = parts[0].trim();
+                const skill = parseFloat(parts[1].trim().replace(',', '.'));
+                const pos = parts[2].trim().toLowerCase();
+                if (name && !Number.isNaN(skill) && pos) {
+                    players.push({
+                        id: idCounter,
+                        name,
+                        skill,
+                        pos,
+                        color: getColorForId(idCounter)
+                    });
+                    idCounter++;
+                }
+            }
+        }
+        return players;
+    }
+
+    function updateCsvLiveStats() {
+        const players = parseCsvPlayers(playerInput.value);
+        if (players.length === 0) {
+            liveStats.innerHTML = '<span>0 jogadores válidos</span><span>—</span>';
+            return;
+        }
+        if (!currentTeamSize) {
+            liveStats.innerHTML = `<span><strong>${players.length}</strong> jogadores</span><span>Escolha 5 ou 6 na linha acima</span>`;
+            return;
+        }
+        const numTeams = Math.ceil(players.length / currentTeamSize);
+        const coringas = (numTeams * currentTeamSize) - players.length;
+        const cTxt = coringas > 0 ? ` • ${coringas} coringa${coringas > 1 ? 's' : ''}` : '';
+        liveStats.innerHTML = `<span><strong>${players.length}</strong> jogadores</span><span>${numTeams} time${numTeams > 1 ? 's' : ''} (${currentTeamSize}/time)${cTxt}</span>`;
+    }
+
+    playerInput.addEventListener('input', updateCsvLiveStats);
+
+    document.getElementById('loadCsvSampleBtn').addEventListener('click', () => {
+        playerInput.value = [
+            'Breno, 7, ata',
+            'João, 5, zag',
+            'Pedro, 6, mei',
+            'Lucas, 4, zag',
+            'Marcos, 5, mei',
+            'Rafael, 6, ata',
+            'Thiago, 5, zag',
+            'Felipe, 4, mei',
+            'Gustavo, 7, mei',
+            'Diego, 3, zag',
+            'Matheus, 6, zag',
+            'Bruno, 5, ata',
+            'André, 4, mei',
+            'Caio, 6, mei',
+            'Vitor, 5, zag',
+            'Wilker, 6, ata',
+            'Juninho, 5, mei',
+            'Artur, 4, zag'
+        ].join('\n');
+        updateCsvLiveStats();
+        showToast('Exemplo CSV (18 atletas) carregado!');
+    });
+
+    document.getElementById('generateFromCsvBtn').addEventListener('click', () => {
+        if (!ensureTeamSizeSelected()) return;
+        const players = parseCsvPlayers(playerInput.value);
+        const err = document.getElementById('csvError');
+        if (players.length < 4) {
+            err.style.display = 'block';
+            return;
+        }
+        err.style.display = 'none';
+        const typedSeed = document.getElementById('customSeedInputCsv').value.trim();
+        executeDraw(players, typedSeed, currentTeamSize);
+    });
+
+    // =========================================================================
+    // ALGORITMO DE SORTEIO E EQUILÍBRIO (5 OU 6 NA LINHA)
+    // =========================================================================
+    function executeDraw(players, typedSeed, teamSize = currentTeamSize || 6) {
+        const seed = typedSeed || generateRandomSeed();
+        const rng = createRng(`${currentMode}::${teamSize}::${seed}`);
+
+        const scenarios = currentMode === 'poll'
+            ? generatePollOptions(players, rng, teamSize)
+            : [generateDirectOption(players, rng, teamSize)];
+
+        const now = new Date();
+        const timestamp = now.toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        lastDrawResult = {
+            mode: currentMode,
+            teamSize,
+            seed,
+            timestamp,
+            scenarios,
+            playerCount: players.length
+        };
+
+        renderScenarios(lastDrawResult);
+
+        document.getElementById('waitingState').style.display = 'none';
+        document.getElementById('exportWrapper').style.display = 'flex';
+
+        if (window.innerWidth < 980) {
+            document.getElementById('exportWrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function checkPairRepetitions(scenarios, newScenario) {
+        const allScenarios = [...scenarios, newScenario];
+        const pairCounts = {};
+
+        for (let sc of allScenarios) {
+            for (let team of sc.teams) {
+                const realPlayers = team.filter(p => !p.isCoringa);
+                for (let i = 0; i < realPlayers.length; i++) {
+                    for (let j = i + 1; j < realPlayers.length; j++) {
+                        const p1 = realPlayers[i].id;
+                        const p2 = realPlayers[j].id;
+                        const key = p1 < p2 ? `${p1}-${p2}` : `${p2}-${p1}`;
+                        pairCounts[key] = (pairCounts[key] || 0) + 1;
+                        if (pairCounts[key] > 2) return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    function generatePollOptions(players, rng, teamSize) {
+        const numTeams = Math.ceil(players.length / teamSize);
+        const totalCoringas = (numTeams * teamSize) - players.length;
+
+        const options = [];
+        for (let i = 0; i < 300; i++) {
+            options.push(runSimulation(players, numTeams, totalCoringas, teamSize, rng));
+        }
+
+        options.sort((a, b) => a.cost - b.cost);
+
+        const finalOptions = [];
+        for (let opt of options) {
+            if (finalOptions.length >= 4) break;
+            if (numTeams <= 1 || checkPairRepetitions(finalOptions, opt)) {
+                finalOptions.push(opt);
+            }
+        }
+
+        let idx = 0;
+        while (finalOptions.length < 4 && idx < options.length) {
+            if (!finalOptions.includes(options[idx])) {
+                finalOptions.push(options[idx]);
+            }
+            idx++;
+        }
+
+        return finalOptions;
+    }
+
+    function generateDirectOption(players, rng, teamSize) {
+        const numTeams = Math.ceil(players.length / teamSize);
+        const totalCoringas = (numTeams * teamSize) - players.length;
+
+        const options = [];
+        for (let i = 0; i < 300; i++) {
+            options.push(runSimulation(players, numTeams, totalCoringas, teamSize, rng));
+        }
+
+        options.sort((a, b) => a.cost - b.cost);
+        const bestCost = options[0].cost;
+        const bestTies = options.filter(o => Math.abs(o.cost - bestCost) < 1e-9);
+        const chosenIndex = Math.floor(rng() * bestTies.length);
+        return bestTies[chosenIndex];
+    }
+
+    function runSimulation(players, numTeams, totalCoringas, teamSize, rng) {
+        const shuffled = shuffleWithRng(players, rng);
+        const teams = Array.from({ length: numTeams }, () => []);
+
+        // Distribui eventuais vagas de coringa de forma equilibrada entre os times
+        let capacities = Array(numTeams).fill(teamSize);
+        for (let i = 0; i < totalCoringas; i++) {
+            capacities[i % numTeams]--;
+        }
+        capacities = shuffleWithRng(capacities, rng);
+
+        let pIdx = 0;
+        for (let i = 0; i < numTeams; i++) {
+            for (let c = 0; c < capacities[i]; c++) {
+                if (pIdx < shuffled.length) {
+                    teams[i].push(shuffled[pIdx++]);
+                }
+            }
+        }
+
+        let currentScore = evaluate(teams, players, teamSize);
+
+        for (let step = 0; step < 1000; step++) {
+            const t1 = Math.floor(rng() * numTeams);
+            const t2 = Math.floor(rng() * numTeams);
+            if (t1 === t2 || teams[t1].length === 0 || teams[t2].length === 0) continue;
+
+            const p1 = Math.floor(rng() * teams[t1].length);
+            const p2 = Math.floor(rng() * teams[t2].length);
+
+            const temp = teams[t1][p1];
+            teams[t1][p1] = teams[t2][p2];
+            teams[t2][p2] = temp;
+
+            const newScore = evaluate(teams, players, teamSize);
+            if (newScore < currentScore) {
+                currentScore = newScore;
+            } else {
+                const back = teams[t1][p1];
+                teams[t1][p1] = teams[t2][p2];
+                teams[t2][p2] = back;
+            }
+        }
+
+        const finalTeams = [];
+        const avgPlayerSkill = players.reduce((s, p) => s + p.skill, 0) / players.length;
+        const targetTeamSkill = teamSize * avgPlayerSkill;
+
+        for (let i = 0; i < numTeams; i++) {
+            const team = [...teams[i]];
+            const missingSlots = teamSize - team.length;
+            if (missingSlots > 0) {
+                const sum = team.reduce((s, p) => s + p.skill, 0);
+                let remaining = Math.round(targetTeamSkill - sum);
+                for (let k = 0; k < missingSlots; k++) {
+                    const slotsLeft = missingSlots - k;
+                    let needed = Math.round(remaining / slotsLeft);
+                    needed = Math.max(1, Math.min(7, needed));
+                    remaining -= needed;
+                    team.push({ name: 'CORINGA', skill: needed, pos: 'coringa', isCoringa: true });
+                }
+            }
+
+            const getOrder = (pos) => {
+                if (pos.startsWith('zag')) return 1;
+                if (pos.startsWith('mei')) return 2;
+                if (pos.startsWith('ata')) return 3;
+                return 4;
+            };
+
+            team.sort((a, b) => {
+                const orderA = getOrder(a.pos);
+                const orderB = getOrder(b.pos);
+                if (orderA !== orderB) return orderA - orderB;
+                return (a.id || 999) - (b.id || 999);
+            });
+
+            finalTeams.push(team);
+        }
+
+        return { teams: finalTeams, cost: currentScore };
+    }
+
+    function evaluate(teams, players, teamSize) {
+        const avgPlayerSkill = players.reduce((s, p) => s + p.skill, 0) / players.length;
+        const targetTeamSkill = teamSize * avgPlayerSkill;
+        const targets = getPositionTargets(teamSize);
+
+        let cost = 0;
+        const scores = [];
+
+        for (let team of teams) {
+            let sum = team.reduce((s, p) => s + p.skill, 0);
+            const missingSlots = teamSize - team.length;
+            if (missingSlots > 0) {
+                let remaining = Math.round(targetTeamSkill - sum);
+                for (let k = 0; k < missingSlots; k++) {
+                    const slotsLeft = missingSlots - k;
+                    let needed = Math.round(remaining / slotsLeft);
+                    needed = Math.max(1, Math.min(7, needed));
+                    remaining -= needed;
+                    sum += needed;
+                }
+            }
+            scores.push(sum);
+
+            let z = 0, m = 0, a = 0;
+            for (let p of team) {
+                if (p.pos.startsWith('zag')) z++;
+                else if (p.pos.startsWith('mei')) m++;
+                else if (p.pos.startsWith('ata')) a++;
+            }
+            const missingZ = Math.max(0, targets.zag - z);
+            const missingM = Math.max(0, targets.mei - m);
+            const missingA = Math.max(0, targets.ata - a);
+
+            const missingTotal = missingZ + missingM + missingA;
+            const positionsPenalty = Math.max(0, missingTotal - missingSlots);
+
+            cost += positionsPenalty * 2;
+        }
+
+        const maxScore = Math.max(...scores);
+        const minScore = Math.min(...scores);
+        const imbalance = maxScore - minScore;
+
+        cost += imbalance * 10;
+        return cost;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO (OTIMIZADA PARA LEITURA NO CELULAR)
+    // =========================================================================
+    function renderScenarios(result) {
+        const container = document.getElementById('scenariosContainer');
+        const boardTitle = document.getElementById('boardTitle');
+        const boardMeta = document.getElementById('boardMeta');
+        const boardFooterSeed = document.getElementById('boardFooterSeed');
+        const auditSeedDisplay = document.getElementById('auditSeedDisplay');
+        const auditMetaDisplay = document.getElementById('auditMetaDisplay');
+
+        const isPoll = result.mode === 'poll';
+        container.className = `scenarios-grid ${isPoll ? 'mode-poll' : 'mode-direct'}`;
+        container.innerHTML = '';
+
+        boardTitle.textContent = isPoll ? 'ENQUETE — 4 OPÇÕES DE TIMES' : 'TIMES SORTEADOS';
+        const modeLabel = isPoll ? 'ENQUETE (4 OPÇÕES)' : 'SORTEIO DIRETO';
+        const sizeLabel = `${result.teamSize} NA LINHA`;
+        boardMeta.textContent = `${modeLabel} • ${sizeLabel} • ${result.timestamp}`;
+        boardFooterSeed.textContent = `SEED: ${result.seed}`;
+        auditSeedDisplay.textContent = result.seed;
+        auditMetaDisplay.textContent = `${result.playerCount} atletas • ${sizeLabel} • 300 simulações • ${modeLabel}`;
+
+        const letters = ['A', 'B', 'C', 'D'];
+
+        result.scenarios.forEach((scenario, index) => {
+            const block = document.createElement('div');
+            block.className = 'scenario-card';
+
+            const headerHtml = isPoll
+                ? `<div class="scenario-card-title">
+                       <span>OPÇÃO ${letters[index]}</span>
+                       <span class="scenario-badge hide-on-export">Custo: ${scenario.cost.toFixed(1)}</span>
+                   </div>`
+                : `<div class="scenario-card-title hide-on-export" style="font-size:20px;">
+                       <span>CONFERÊNCIA DE EQUILÍBRIO</span>
+                       <span class="scenario-badge">Custo: ${scenario.cost.toFixed(1)}</span>
+                   </div>`;
+
+            block.innerHTML = `
+                ${headerHtml}
+                <div class="teams-grid">
+                    ${scenario.teams.map((team, tIdx) => {
+                        const sum = team.reduce((s, p) => s + p.skill, 0);
+                        const accent = TEAM_ACCENTS[tIdx % TEAM_ACCENTS.length];
+                        return `
+                            <div class="team-box" style="--team-accent: ${accent};">
+                                <div class="team-box-title">
+                                    <span>TIME ${tIdx + 1}</span>
+                                    <span class="team-lvl-pill hide-on-export">LVL ${sum}</span>
+                                </div>
+                                ${team.map((p, pIdx) => `
+                                    <div class="player-row ${p.isCoringa ? 'is-coringa' : ''}" style="border-left-color: ${p.isCoringa ? '#FF6B1A' : accent};">
+                                        <div class="player-num" style="background: ${p.isCoringa ? '#FF6B1A' : accent};">${p.isCoringa ? 'CRG' : String(pIdx + 1).padStart(2, '0')}</div>
+                                        <div class="player-info">
+                                            <span class="player-name">${p.isCoringa ? `CORINGA (Nv ${Number(p.skill)})` : escapeHtml(p.name)}</span>
+                                            ${!p.isCoringa ? `<span class="player-sub hide-on-export">${escapeHtml(String(p.pos).slice(0, 3))} • Nv ${Number(p.skill)}</span>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            container.appendChild(block);
+        });
+    }
+
+    // =========================================================================
+    // EXPORTAÇÃO DE IMAGEM OTIMIZADA PARA CELULAR + WEB SHARE + WHATSAPP
+    // =========================================================================
+    async function generateMobileCanvas() {
+        const board = document.getElementById('exportBoard');
+        return html2canvas(board, {
+            backgroundColor: '#080C11',
+            scale: 2,
+            windowWidth: 760,
+            onclone: function (clonedDoc) {
+                const clonedBoard = clonedDoc.getElementById('exportBoard');
+                clonedBoard.classList.add('mobile-export');
+                clonedDoc.querySelectorAll('.hide-on-export').forEach(el => {
+                    el.style.display = 'none';
+                });
+            }
+        });
+    }
+
+    // Mostra botão de compartilhamento nativo em celulares que suportam Web Share com arquivos
+    if (navigator.share && navigator.canShare) {
+        document.getElementById('shareImageBtn').style.display = 'block';
+    }
+
+    document.getElementById('shareImageBtn').addEventListener('click', async () => {
+        if (!lastDrawResult) return;
+        try {
+            const canvas = await generateMobileCanvas();
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const modeSlug = lastDrawResult.mode === 'poll' ? 'Enquete' : 'Direto';
+                const file = new File([blob], `Pelada_do_Farao_${modeSlug}_${lastDrawResult.seed}.png`, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: 'Sorteio — Pelada do Faraó',
+                        text: `⚽ Sorteio Oficial da Pelada do Faraó (Seed: ${lastDrawResult.seed})`,
+                        files: [file]
+                    });
+                } else {
+                    document.getElementById('downloadBtn').click();
+                }
+            }, 'image/png');
+        } catch {
+            showToast('Compartilhamento cancelado.');
+        }
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+        if (!lastDrawResult) return;
+        const canvas = await generateMobileCanvas();
+        const link = document.createElement('a');
+        const modeSlug = lastDrawResult.mode === 'poll' ? 'Enquete' : 'Direto';
+        link.download = `Pelada_do_Farao_${modeSlug}_${lastDrawResult.seed}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Imagem mobile salva com sucesso!');
+    });
+
+    function buildWhatsappSummaryText(result) {
+        const letters = ['A', 'B', 'C', 'D'];
+        const isPoll = result.mode === 'poll';
+
+        const lines = [];
+        lines.push(`⚽ *PELADA DO FARAÓ — ${isPoll ? 'ENQUETE DE TIMES' : 'SORTEIO OFICIAL'} (${result.teamSize} NA LINHA)*`);
+        lines.push(`🔒 Seed verificável: \`${result.seed}\` (${result.timestamp})`);
+        lines.push('');
+
+        result.scenarios.forEach((sc, idx) => {
+            if (isPoll) lines.push(`*--- OPÇÃO ${letters[idx]} ---*`);
+            sc.teams.forEach((team, tIdx) => {
+                lines.push(`*Time ${tIdx + 1}:* ${team.map(p => p.isCoringa ? `CORINGA (${p.skill})` : p.name).join(', ')}`);
+            });
+            lines.push('');
+        });
+
+        lines.push('🔗 Sorteio aberto: https://brenofcrds1993.github.io/pelada-do-farao-sorteio/');
+        return lines.join('\n');
+    }
+
+    document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+        if (!lastDrawResult) return;
+        navigator.clipboard.writeText(buildWhatsappSummaryText(lastDrawResult)).then(() => {
+            showToast('Texto copiado para o WhatsApp!');
+        }).catch(() => {
+            showToast('Não foi possível copiar automaticamente.');
+        });
+    });
+
+    // Suporte aos formulários declarativos (previne reload de página)
+    document.getElementById('whatsappForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('parseWhatsappBtn').click();
+    });
+
+    document.getElementById('csvDrawForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('generateFromCsvBtn').click();
+    });
+
+    // =========================================================================
+    // WEBMCP: EXPÕE AS FERRAMENTAS PARA GEMINI / AGENTES NO NAVEGADOR
+    // =========================================================================
+    function formatDrawResultForAgent(result) {
+        const letters = ['A', 'B', 'C', 'D'];
+        return {
+            mode: result.mode,
+            playersPerTeam: result.teamSize,
+            seed: result.seed,
+            timestamp: result.timestamp,
+            playerCount: result.playerCount,
+            scenarios: result.scenarios.map((sc, idx) => ({
+                option: result.mode === 'poll' ? letters[idx] : 'OFICIAL',
+                balanceCost: Number(sc.cost.toFixed(2)),
+                teams: sc.teams.map((team, tIdx) => ({
+                    teamNumber: tIdx + 1,
+                    players: team.map(p => p.isCoringa ? `CORINGA (Nv ${p.skill})` : p.name)
+                }))
+            })),
+            whatsappText: buildWhatsappSummaryText(result)
+        };
+    }
+
+    async function registerWebMcpTools() {
+        const mc = document.modelContext || navigator.modelContext;
+        if (!mc || typeof mc.registerTool !== 'function') return;
+
+        const badge = document.getElementById('webmcpBadge');
+        if (badge) badge.style.display = 'inline-block';
+
+        const tools = [
+            {
+                name: 'parse_whatsapp_list',
+                description: 'Lê a mensagem/Ata Oficial copiada do WhatsApp da Pelada do Faraó, identifica os jogadores confirmados (✅), separa os não confirmados (❌) e retorna os níveis e posições já salvos no navegador.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        rawText: {
+                            type: 'string',
+                            description: 'Mensagem completa copiada do grupo do WhatsApp (Ata Oficial da Pelada do Faraó).'
+                        }
+                    },
+                    required: ['rawText']
+                },
+                execute: async (args) => {
+                    const rawText = String(args?.rawText || '');
+                    document.getElementById('whatsappInput').value = rawText;
+                    const parsed = parseWhatsAppMessage(rawText);
+                    waCandidates = parsed;
+                    tabWhatsappBtn.click();
+                    renderConfirmList();
+                    if (parsed.length >= 4) goToStep(2);
+
+                    const confirmed = parsed.filter(p => p.confirmed);
+                    const notConfirmed = parsed.filter(p => !p.confirmed);
+                    const missingRatings = confirmed.filter(p => !p.pos || !p.skill).map(p => p.name);
+
+                    return JSON.stringify({
+                        confirmedCount: confirmed.length,
+                        notConfirmedCount: notConfirmed.length,
+                        confirmed: confirmed.map(p => ({
+                            name: p.name,
+                            section: p.tag || 'Confirmado',
+                            savedPos: p.pos || null,
+                            savedSkill: p.skill || null,
+                            needsRating: !p.pos || !p.skill
+                        })),
+                        notConfirmed: notConfirmed.map(p => ({ name: p.name, reason: p.tag || 'Não confirmado' })),
+                        missingRatings
+                    });
+                }
+            },
+            {
+                name: 'draw_from_whatsapp',
+                description: 'Fluxo completo em um passo: recebe a lista copiada do WhatsApp, extrai os confirmados (✅), aplica perfis salvos no navegador e overrides informados, e gera o sorteio (Enquete 4 opções ou Sorteio Direto 1 opção) para 5 ou 6 atletas na linha.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        rawText: {
+                            type: 'string',
+                            description: 'Mensagem completa da Ata Oficial copiada do WhatsApp.'
+                        },
+                        playersPerTeam: {
+                            type: 'integer',
+                            enum: [5, 6],
+                            description: 'Quantidade de atletas na linha por time (5 ou 6). Sempre confirme com o usuário se ele não informou.'
+                        },
+                        mode: {
+                            type: 'string',
+                            enum: ['poll', 'direct'],
+                            description: 'Modalidade: "poll" para Enquete (4 opções) ou "direct" para Sorteio Direto (1 opção por posição e nível).'
+                        },
+                        overrides: {
+                            type: 'array',
+                            description: 'Lista opcional de níveis e posições para atletas novos ou ajustes pontuais.',
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    name: { type: 'string' },
+                                    skill: { type: 'number', minimum: 1, maximum: 7 },
+                                    pos: { type: 'string', enum: ['zag', 'mei', 'ata'] }
+                                },
+                                required: ['name', 'skill', 'pos']
+                            }
+                        },
+                        useDefaultsForUnknown: {
+                            type: 'boolean',
+                            description: 'Se true, preenche atletas sem histórico salvo com nível 4 e posição equilibrada. Se false e houver atletas sem nível/posição, retorna a lista de pendentes para perguntar ao usuário.'
+                        },
+                        seed: {
+                            type: 'string',
+                            description: 'Código Seed opcional para reproduzir/auditar um sorteio.'
+                        }
+                    },
+                    required: ['rawText']
+                },
+                execute: async (args) => {
+                    const rawText = String(args?.rawText || '');
+                    const requestedSize = args?.playersPerTeam ? Number(args.playersPerTeam) : currentTeamSize;
+                    if (![5, 6].includes(requestedSize)) {
+                        return JSON.stringify({
+                            status: 'needs_team_size',
+                            message: 'Pergunte ao usuário quantos atletas na linha terão por time (5 ou 6) antes de sortear.'
+                        });
+                    }
+                    setTeamSize(requestedSize);
+
+                    const mode = args?.mode === 'direct' ? 'direct' : 'poll';
+                    const overrides = Array.isArray(args?.overrides) ? args.overrides : [];
+                    const useDefaults = Boolean(args?.useDefaultsForUnknown);
+                    const seed = args?.seed ? String(args.seed).trim() : '';
+
+                    document.getElementById('whatsappInput').value = rawText;
+                    const parsed = parseWhatsAppMessage(rawText);
+                    waCandidates = parsed;
+                    tabWhatsappBtn.click();
+
+                    const overrideMap = new Map();
+                    for (const ov of overrides) {
+                        if (ov?.name && ov?.pos && ov?.skill) {
+                            overrideMap.set(normalizeKey(String(ov.name)), {
+                                pos: String(ov.pos).toLowerCase().slice(0, 3),
+                                skill: Math.max(1, Math.min(7, Number(ov.skill)))
+                            });
+                        }
+                    }
+
+                    const confirmed = waCandidates.filter(p => p.confirmed);
+                    if (confirmed.length < 4) {
+                        return JSON.stringify({
+                            status: 'error',
+                            message: 'Menos de 4 atletas confirmados encontrados na lista do WhatsApp.',
+                            confirmedCount: confirmed.length
+                        });
+                    }
+
+                    const defaultPositions = ['zag', 'mei', 'ata'];
+                    let defIdx = 0;
+                    const missing = [];
+
+                    confirmed.forEach(a => {
+                        const ov = overrideMap.get(normalizeKey(a.name));
+                        if (ov) {
+                            a.pos = ov.pos;
+                            a.skill = ov.skill;
+                            savePlayerProfile(a.name, a.pos, a.skill);
+                        } else if (!a.pos || !a.skill) {
+                            if (useDefaults) {
+                                if (!a.pos) a.pos = defaultPositions[defIdx++ % defaultPositions.length];
+                                if (!a.skill) a.skill = 4;
+                                savePlayerProfile(a.name, a.pos, a.skill);
+                            } else {
+                                missing.push(a.name);
+                            }
+                        }
+                    });
+
+                    renderConfirmList();
+                    renderRatingList();
+
+                    if (missing.length > 0) {
+                        goToStep(3);
+                        return JSON.stringify({
+                            status: 'needs_ratings',
+                            message: 'Alguns atletas confirmados ainda não têm nível e posição salvos. Pergunte ao usuário ou chame novamente com overrides ou useDefaultsForUnknown=true.',
+                            confirmedCount: confirmed.length,
+                            playersPerTeam: requestedSize,
+                            missingRatings: missing
+                        });
+                    }
+
+                    setMode(mode);
+                    goToStep(3);
+                    const players = confirmed.map((a, idx) => ({
+                        id: idx + 1,
+                        name: a.name.trim(),
+                        skill: Number(a.skill),
+                        pos: a.pos,
+                        color: getColorForId(idx + 1)
+                    }));
+                    executeDraw(players, seed, requestedSize);
+
+                    return JSON.stringify({
+                        status: 'ok',
+                        ...formatDrawResultForAgent(lastDrawResult)
+                    });
+                }
+            },
+            {
+                name: 'draw_teams',
+                description: 'Executa o sorteio equilibrado da Pelada do Faraó a partir de uma lista estruturada de jogadores com nome, nível (1-7) e posição (zag, mei, ata), renderiza o resultado na tela e salva os perfis no navegador.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {
+                        playersPerTeam: {
+                            type: 'integer',
+                            enum: [5, 6],
+                            description: 'Quantidade de atletas na linha por time (5 ou 6).'
+                        },
+                        mode: {
+                            type: 'string',
+                            enum: ['poll', 'direct'],
+                            description: '"poll" para Enquete (4 opções A-D) ou "direct" para Sorteio Direto (1 opção).'
+                        },
+                        seed: {
+                            type: 'string',
+                            description: 'Seed opcional para reproduzir/auditar um sorteio.'
+                        },
+                        players: {
+                            type: 'array',
+                            minItems: 4,
+                            items: {
+                                type: 'object',
+                                properties: {
+                                    name: { type: 'string' },
+                                    skill: { type: 'number', minimum: 1, maximum: 7 },
+                                    pos: { type: 'string', enum: ['zag', 'mei', 'ata'] }
+                                },
+                                required: ['name', 'skill', 'pos']
+                            }
+                        }
+                    },
+                    required: ['players']
+                },
+                execute: async (args) => {
+                    const list = Array.isArray(args?.players) ? args.players : [];
+                    if (list.length < 4) {
+                        return JSON.stringify({ status: 'error', message: 'Informe pelo menos 4 jogadores.' });
+                    }
+                    const requestedSize = args?.playersPerTeam ? Number(args.playersPerTeam) : currentTeamSize;
+                    if (![5, 6].includes(requestedSize)) {
+                        return JSON.stringify({
+                            status: 'needs_team_size',
+                            message: 'Pergunte ao usuário quantos atletas na linha terão por time (5 ou 6) antes de sortear.'
+                        });
+                    }
+                    setTeamSize(requestedSize);
+
+                    const mode = args?.mode === 'direct' ? 'direct' : 'poll';
+                    const seed = args?.seed ? String(args.seed).trim() : '';
+
+                    setMode(mode);
+                    const normalized = list.map((p, idx) => {
+                        const name = String(p.name).trim();
+                        const skill = Math.max(1, Math.min(7, Number(p.skill)));
+                        const pos = String(p.pos).trim().toLowerCase().slice(0, 3);
+                        savePlayerProfile(name, pos, skill);
+                        return { id: idx + 1, name, skill, pos, color: getColorForId(idx + 1) };
+                    });
+
+                    executeDraw(normalized, seed, requestedSize);
+                    return JSON.stringify({
+                        status: 'ok',
+                        ...formatDrawResultForAgent(lastDrawResult)
+                    });
+                }
+            },
+            {
+                name: 'export_draw_image',
+                description: 'Gera e baixa a imagem PNG em alta legibilidade para celular (WhatsApp) do último sorteio exibido na tela, ocultando níveis e posições.',
+                inputSchema: {
+                    type: 'object',
+                    properties: {}
+                },
+                execute: async () => {
+                    if (!lastDrawResult) {
+                        return JSON.stringify({ status: 'error', message: 'Nenhum sorteio foi gerado ainda.' });
+                    }
+                    const canvas = await generateMobileCanvas();
+                    const modeSlug = lastDrawResult.mode === 'poll' ? 'Enquete' : 'Direto';
+                    const filename = `Pelada_do_Farao_${modeSlug}_${lastDrawResult.seed}.png`;
+                    const link = document.createElement('a');
+                    link.download = filename;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('Imagem mobile salva via WebMCP!');
+                    return JSON.stringify({ status: 'ok', downloaded: true, filename, seed: lastDrawResult.seed });
+                }
+            }
+        ];
+
+        for (const tool of tools) {
+            try {
+                await mc.registerTool(tool);
+            } catch (err) {
+                console.warn(`WebMCP: falha ao registrar ${tool.name}`, err);
+            }
+        }
+    }
+
+    registerWebMcpTools();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="refresh" content="0; url=../" />
+  <title>Pelada do Faraó · Redirecionando...</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var suffix = p.get('go') === '1' ? '?go=1' : (p.get('pause') === '1' ? '?pause=1' : '');
+      window.location.replace('../' + suffix);
+    })();
+  </script>
+</head>
+<body></body>
+</html>

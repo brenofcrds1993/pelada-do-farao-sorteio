@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://generativelanguage.googleapis.com; base-uri 'self'; form-action 'self';">
+    <title>Pelada do Faraó — Estúdio Time da Rodada (JogaData Edition)</title>
+    <link rel="icon" type="image/png" href="./assets/escudo-farao.png">
+    <meta name="description" content="Gerador profissional de cards do Time da Rodada (Foto + Campinho Tático) e legenda com API do Gemini para a Pelada do Faraó.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,900;1,800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080A0E;
+            --surface: #10141C;
+            --surface-2: #161C27;
+            --yellow: #FFD400;
+            --yellow-dim: rgba(255, 212, 0, 0.14);
+            --orange: #FF6B1A;
+            --green: #22C55E;
+            --text: #F5F6F8;
+            --muted: #8E98A8;
+            --border: rgba(255, 255, 255, 0.11);
+            --font-display: 'Barlow Condensed', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(circle at 15% 8%, rgba(255, 212, 0, 0.08), transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(255, 212, 0, 0.05), transparent 45%);
+            color: var(--text);
+            font-family: var(--font-body);
+            line-height: 1.45;
+            padding: 24px 16px 56px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1380px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 20px;
+            color: var(--yellow);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .pill {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border: 1px solid rgba(255, 212, 0, 0.4);
+            background: var(--yellow-dim);
+            color: var(--yellow);
+        }
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: clamp(34px, 5vw, 52px);
+            text-transform: uppercase;
+            line-height: 0.95;
+        }
+        .subtitle { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 680px; }
+
+        .nav-link {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text);
+            text-decoration: none;
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .nav-link:hover { border-color: var(--yellow); color: var(--yellow); }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        @media (min-width: 1060px) {
+            .workspace { grid-template-columns: 470px 1fr; align-items: start; }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 22px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--yellow);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            padding: 9px 11px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--yellow);
+        }
+        textarea { resize: vertical; min-height: 92px; }
+
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        .mb-12 { margin-bottom: 12px; }
+
+        /* TEMAS PRETO E AMARELO */
+        .theme-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .theme-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: border-color 0.15s ease;
+        }
+        .theme-btn .t-name { font-family: var(--font-display); font-size: 18px; font-weight: 800; text-transform: uppercase; }
+        .theme-btn .t-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+        .theme-btn .swatches { display: flex; gap: 4px; margin-top: 2px; }
+        .theme-btn .sw { width: 16px; height: 6px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
+        .theme-btn.active { border-color: var(--yellow); background: var(--yellow-dim); }
+
+        /* UPLOAD DE FOTO + RECORTE FACIAL INTERATIVO */
+        .upload-zone {
+            display: block;
+            border: 1.5px dashed rgba(255, 212, 0, 0.45);
+            background: rgba(255, 212, 0, 0.04);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: background 0.15s ease;
+        }
+        .upload-zone:hover { background: rgba(255, 212, 0, 0.09); }
+        .upload-zone input { display: none; }
+        .upload-zone strong { display: block; font-family: var(--font-display); font-size: 20px; color: var(--yellow); text-transform: uppercase; }
+        .upload-zone span { font-size: 12px; color: var(--muted); }
+
+        .photo-crop-stage {
+            position: relative;
+            display: none;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            background: #000;
+            overflow: hidden;
+            user-select: none;
+        }
+        .photo-crop-stage img {
+            width: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+        .face-pin {
+            position: absolute;
+            border: 2.5px solid var(--yellow);
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.8);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .face-pin-label {
+            position: absolute;
+            top: calc(100% + 3px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000;
+            color: var(--yellow);
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1px 5px;
+            white-space: nowrap;
+        }
+        .crop-instruction {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--yellow);
+            background: rgba(255, 212, 0, 0.1);
+            border-left: 3px solid var(--yellow);
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        /* LISTA DE ATLETAS DO TIME CAMPEÃO */
+        .athlete-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .athlete-row {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px;
+            display: grid;
+            grid-template-columns: 58px 1fr 52px 52px 44px;
+            gap: 6px;
+            align-items: center;
+        }
+        .athlete-row.picking {
+            border-color: var(--yellow);
+            background: rgba(255, 212, 0, 0.08);
+        }
+        .pos-tag {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            padding: 5px 4px;
+            background: var(--surface-2);
+            color: var(--yellow);
+            border: 1px solid var(--border);
+        }
+        .athlete-row input { padding: 6px 7px; font-size: 12.5px; }
+        .pick-face-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 14px;
+            padding: 6px 0;
+            cursor: pointer;
+            text-align: center;
+        }
+        .pick-face-btn.has-face { border-color: var(--green); color: var(--green); }
+        .pick-face-btn.active { background: var(--yellow); color: #000; border-color: var(--yellow); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            padding: 13px 16px;
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+        .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--yellow); color: #080A0E; }
+        .btn-orange { background: var(--orange); color: #FFF; }
+        .btn-outline { background: transparent; color: var(--yellow); border: 1px solid var(--yellow); }
+        .btn-sm {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 6px 10px;
+            width: auto;
+        }
+
+        /* PREVIEW DOS 2 CARDS 4:5 (1080x1350) */
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        @media (min-width: 740px) {
+            .preview-grid { grid-template-columns: 1fr 1fr; }
+        }
+        .canvas-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .canvas-box-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+        .canvas-box canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #000;
+        }
+
+        /* NANO BANANA OUTPUT */
+        .ai-poster-box {
+            display: none;
+            background: var(--surface);
+            border: 1px solid rgba(255, 212, 0, 0.35);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .ai-poster-box img {
+            width: 100%;
+            max-width: 480px;
+            display: block;
+            margin: 12px auto;
+            border: 1px solid var(--border);
+        }
+
+        /* LEGENDA GERADA */
+        .caption-output {
+            width: 100%;
+            min-height: 280px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            line-height: 1.55;
+            padding: 14px;
+            white-space: pre-wrap;
+        }
+
+        .status-line {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: var(--yellow);
+            color: #080A0E;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 10px 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 100;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div style="display:flex; align-items:center; gap:16px;">
+            <img src="./assets/escudo-farao-dark.png" alt="Escudo Pelada do Faraó" style="height:68px; width:auto; flex-shrink:0;">
+            <div>
+                <div class="brand-row">
+                    <span class="brand">Pelada do Faraó</span>
+                    <span class="pill">Estúdio Time da Rodada</span>
+                    <span class="pill" style="border-color:rgba(34,197,94,0.4);color:#4ADE80;background:rgba(34,197,94,0.12);">JogaData Edition</span>
+                </div>
+                <h1>Estúdio Pós-Jogo</h1>
+                <p class="subtitle">
+                    Suba a foto do time campeão, recorte os rostos em 1 clique, conte como foi a rodada e gere os 2 cards 1080×1350 (Preto &amp; Amarelo) + legenda oficial via API do Gemini.
+                </p>
+            </div>
+        </div>
+        <a class="nav-link" href="./">&larr; Portal</a>
+        <a class="nav-link" href="./sorteio.html">Sorteio</a>
+    </header>
+
+    <div class="workspace">
+        <!-- COLUNA ESQUERDA: CONTROLES -->
+        <aside>
+            <!-- 1. TEMA + DADOS DA RODADA -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>1. Visual &amp; Rodada</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="randomizeThemeBtn">Variar Layout</button>
+                </div>
+
+                <span class="field-label">Estilo Visual (Paleta Preto &amp; Amarelo Faraó)</span>
+                <div class="theme-grid" id="themeGrid">
+                    <button type="button" class="theme-btn active" data-theme="obsidiana">
+                        <span class="t-name">Obsidiana Pro</span>
+                        <span class="t-sub">Dark Pro + Ouro</span>
+                        <span class="swatches"><span class="sw" style="background:#0A0C10"></span><span class="sw" style="background:#FFD400"></span></span>
+                    </button>
+                    <button type="button" class="theme-btn" data-theme="solar">
+                        <span class="t-name">Faraó Solar</span>
+                        <span class="t-sub">Amarelo Impacto + Preto</span>
+                        <span class="swatches"><span class="sw" style="background:#FFD400"></span><span class="sw" style="background:#0A0C10"></span></span>
+                    </button>
+                    <button type="button" class="theme-btn" data-theme="broadcast">
+                        <span class="t-name">Noite de Liga</span>
+                        <span class="t-sub">Holofote + Tarja Lateral</span>
+                        <span class="swatches"><span class="sw" style="background:#141820"></span><span class="sw" style="background:#FFC300"></span></span>
+                    </button>
+                    <button type="button" class="theme-btn" data-theme="editorial">
+                        <span class="t-name">Arena Editorial</span>
+                        <span class="t-sub">Minimalista Revista</span>
+                        <span class="swatches"><span class="sw" style="background:#0F1115"></span><span class="sw" style="background:#FFE047"></span></span>
+                    </button>
+                </div>
+
+                <div class="row-2">
+                    <div>
+                        <label class="field-label" for="roundDate">Data da Rodada</label>
+                        <input type="date" id="roundDate">
+                    </div>
+                    <div>
+                        <label class="field-label" for="formationSelect">Formato do Campo</label>
+                        <select id="formationSelect">
+                            <option value="6" selected>6 na linha + Goleiro (1-2-2-2)</option>
+                            <option value="5">5 na linha + Goleiro (1-2-2-1)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row-3">
+                    <div>
+                        <label class="field-label" for="roundNumber">Rodada Nº</label>
+                        <input type="text" id="roundNumber" value="27" placeholder="Ex: 27">
+                    </div>
+                    <div>
+                        <label class="field-label" for="teamCampaign">Campanha (V-E-D)</label>
+                        <input type="text" id="teamCampaign" value="4V 1E 0D" placeholder="Ex: 4V 1E 0D">
+                    </div>
+                    <div>
+                        <label class="field-label" for="teamPoints">Pontos</label>
+                        <input type="text" id="teamPoints" value="13 PTS" placeholder="Ex: 13 PTS">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. FOTO DO TIME + RECORTE DE ROSTOS -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>2. Foto &amp; Rostos</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="autoDetectFacesBtn" style="display:none;">Auto-detectar</button>
+                </div>
+
+                <label class="upload-zone" for="teamPhotoInput">
+                    <input type="file" id="teamPhotoInput" accept="image/*">
+                    <strong>Subir Foto do Time da Rodada</strong>
+                    <span>Clique ou arraste a foto tirada na quadra</span>
+                </label>
+
+                <div class="crop-instruction" id="cropInstruction">
+                    Clique no rosto de <strong id="pickingPlayerName">—</strong> na foto abaixo.
+                </div>
+
+                <div class="photo-crop-stage" id="photoCropStage">
+                    <img id="photoPreviewImg" alt="Foto do Time">
+                </div>
+
+                <div class="row-2" id="cropZoomRow" style="display:none; align-items:center;">
+                    <div>
+                        <label class="field-label" for="faceRadiusSlider">Tamanho do recorte facial</label>
+                        <input type="range" id="faceRadiusSlider" min="4" max="16" step="0.5" value="8.5" style="width:100%; accent-color:var(--yellow);">
+                    </div>
+                    <div>
+                        <label class="field-label" for="photoFocusY">Enquadramento vertical foto</label>
+                        <input type="range" id="photoFocusY" min="0" max="100" step="2" value="35" style="width:100%; accent-color:var(--yellow);">
+                    </div>
+                </div>
+
+                <span class="field-label">Escalação do Time Campeão (Nome • Gols • Assist. • Rosto)</span>
+                <div class="athlete-rows" id="athleteRows"></div>
+            </div>
+
+            <!-- 3. RELATO DA RODADA + API DO GEMINI -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>3. Resenha &amp; Gemini API</span>
+                </div>
+
+                <div class="mb-12">
+                    <label class="field-label" for="roundStory">Como foi a rodada? (Relato livre para a IA cruzar com os números)</label>
+                    <textarea id="roundStory" placeholder="Ex: Rodada decidida só no último jogo! O time começou empatando mas cresceu na reta final. O goleiro fechou o gol nos últimos minutos e ainda deu lançamento pra gol..."></textarea>
+                </div>
+
+                <div class="row-2">
+                    <div>
+                        <label class="field-label" for="captionTone">Tom da Legenda</label>
+                        <select id="captionTone">
+                            <option value="epico">Épico / Decisão (Padrão Faraó)</option>
+                            <option value="resenha">Resenha &amp; Zoeira de Boteco</option>
+                            <option value="analitico">Analítico JogaData</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="geminiModel">Modelo Texto</label>
+                        <select id="geminiModel">
+                            <option value="gemini-2.5-flash">gemini-2.5-flash (Rápido)</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro (Mais criativo)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-12">
+                    <label class="field-label" for="geminiApiKey">Gemini API Key (salva só no seu navegador)</label>
+                    <input type="password" id="geminiApiKey" placeholder="AIzaSy... (Google AI Studio)">
+                </div>
+
+                <div class="row-2">
+                    <button type="button" class="btn btn-primary" id="generateCaptionBtn">Gerar Legenda (Gemini)</button>
+                    <button type="button" class="btn btn-outline" id="copyPromptBtn">Copiar Prompt</button>
+                </div>
+
+                <div style="margin-top:10px;">
+                    <button type="button" class="btn btn-orange" id="generateNanoBananaBtn">Gerar Capa Conceito (Nano Banana)</button>
+                    <div class="status-line" id="aiStatusLine">Dica: os 2 cards abaixo são gerados instantaneamente sem gastar API.</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- COLUNA DIREITA: PREVIEW DOS CARDS + LEGENDA -->
+        <main>
+            <div class="preview-grid">
+                <div class="canvas-box">
+                    <div class="canvas-box-head">
+                        <span>Card 1 • Capa Time da Rodada (1080×1350)</span>
+                        <button type="button" class="btn btn-primary btn-sm" id="downloadCard1Btn">Baixar PNG</button>
+                    </div>
+                    <canvas id="card1Canvas" width="1080" height="1350"></canvas>
+                </div>
+
+                <div class="canvas-box">
+                    <div class="canvas-box-head">
+                        <span>Card 2 • Campinho Tático (1080×1350)</span>
+                        <button type="button" class="btn btn-primary btn-sm" id="downloadCard2Btn">Baixar PNG</button>
+                    </div>
+                    <canvas id="card2Canvas" width="1080" height="1350"></canvas>
+                </div>
+            </div>
+
+            <!-- SAÍDA OPCIONAL DO NANO BANANA -->
+            <div class="ai-poster-box" id="aiPosterBox">
+                <div class="canvas-box-head">
+                    <span>Capa Conceito • Gerada pelo Nano Banana (Gemini Image)</span>
+                    <button type="button" class="btn btn-primary btn-sm" id="downloadAiPosterBtn">Baixar Arte IA</button>
+                </div>
+                <img id="aiPosterImg" alt="Capa gerada por IA">
+            </div>
+
+            <!-- LEGENDA PRONTA PARA INSTAGRAM -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Legenda Pronta para Instagram</span>
+                    <button type="button" class="btn btn-primary btn-sm" id="copyCaptionBtn">Copiar Legenda</button>
+                </div>
+                <textarea class="caption-output" id="captionOutput" placeholder="Clique em 'Gerar Legenda (Gemini)' ao lado para gerar o texto completo destacando cada atleta do Time da Rodada..."></textarea>
+            </div>
+        </main>
+    </div>
+</div>
+
+<div class="toast" id="toast">Pronto!</div>
+
+<script>
+    // =========================================================================
+    // CONFIGURAÇÃO DE TEMAS (PALETA OFICIAL FARAÓ: PRETO + AMARELO SOLAR)
+    // =========================================================================
+    const THEMES = {
+        obsidiana: {
+            name: 'Obsidiana Pro',
+            bg1: '#07090D',
+            bg2: '#12161F',
+            accent: '#FFD400',
+            text: '#FFFFFF',
+            textMuted: '#A3AEBF',
+            cardSurface: 'rgba(18, 22, 31, 0.92)',
+            pitchBg1: '#0A100D',
+            pitchBg2: '#101A14',
+            pitchStripe: 'rgba(255, 212, 0, 0.03)',
+            pitchLine: 'rgba(255, 212, 0, 0.28)',
+            pillBg: '#090B0F',
+            pillText: '#FFFFFF',
+            ring: '#FFD400',
+            isLight: false
+        },
+        solar: {
+            name: 'Faraó Solar',
+            bg1: '#FFD400',
+            bg2: '#EAB800',
+            accent: '#0A0C10',
+            text: '#0A0C10',
+            textMuted: '#2B2E36',
+            cardSurface: 'rgba(10, 12, 16, 0.92)',
+            pitchBg1: '#121418',
+            pitchBg2: '#090B0E',
+            pitchStripe: 'rgba(255, 212, 0, 0.045)',
+            pitchLine: 'rgba(255, 212, 0, 0.35)',
+            pillBg: '#FFD400',
+            pillText: '#0A0C10',
+            ring: '#FFD400',
+            isLight: true
+        },
+        broadcast: {
+            name: 'Noite de Liga',
+            bg1: '#0C0F14',
+            bg2: '#171C26',
+            accent: '#FFC300',
+            text: '#FFFFFF',
+            textMuted: '#99A5B8',
+            cardSurface: 'rgba(10, 13, 18, 0.94)',
+            pitchBg1: '#0B1310',
+            pitchBg2: '#070B09',
+            pitchStripe: 'rgba(255, 255, 255, 0.025)',
+            pitchLine: 'rgba(255, 195, 0, 0.32)',
+            pillBg: '#12161F',
+            pillText: '#FFC300',
+            ring: '#FFC300',
+            isLight: false
+        },
+        editorial: {
+            name: 'Arena Editorial',
+            bg1: '#0D0E11',
+            bg2: '#0D0E11',
+            accent: '#FFE047',
+            text: '#F7F7F5',
+            textMuted: '#8F96A3',
+            cardSurface: '#15181F',
+            pitchBg1: '#0D1411',
+            pitchBg2: '#090E0C',
+            pitchStripe: 'rgba(255, 224, 71, 0.02)',
+            pitchLine: 'rgba(255, 255, 255, 0.18)',
+            pillBg: '#F7F7F5',
+            pillText: '#0D0E11',
+            ring: '#FFE047',
+            isLight: false
+        }
+    };
+
+    const FORMATIONS = {
+        5: [
+            { role: 'ATA', x: 0.50, y: 0.25 },
+            { role: 'MEI', x: 0.28, y: 0.48 },
+            { role: 'MEI', x: 0.72, y: 0.48 },
+            { role: 'ZAG', x: 0.28, y: 0.71 },
+            { role: 'ZAG', x: 0.72, y: 0.71 },
+            { role: 'GOL', x: 0.50, y: 0.87 }
+        ],
+        6: [
+            { role: 'ATA', x: 0.30, y: 0.24 },
+            { role: 'ATA', x: 0.70, y: 0.24 },
+            { role: 'MEI', x: 0.26, y: 0.47 },
+            { role: 'MEI', x: 0.74, y: 0.47 },
+            { role: 'ZAG', x: 0.28, y: 0.70 },
+            { role: 'ZAG', x: 0.72, y: 0.70 },
+            { role: 'GOL', x: 0.50, y: 0.87 }
+        ]
+    };
+
+    // Estado da aplicação
+    let currentThemeKey = 'obsidiana';
+    let currentFormation = 6;
+    let uploadedImg = null;
+    let uploadedDataUrl = '';
+    let pickingIndex = null;
+    let faceRadiusPct = 8.5;
+    let photoFocusY = 35;
+    let athletes = [];
+
+    // Escudo oficial da Pelada do Faraó (fundo transparente — versão clara e escura)
+    const crestLightImg = new Image();
+    crestLightImg.crossOrigin = 'anonymous';
+    crestLightImg.src = './assets/escudo-farao.png';
+    crestLightImg.onload = () => renderAllCanvases();
+
+    const crestDarkImg = new Image();
+    crestDarkImg.crossOrigin = 'anonymous';
+    crestDarkImg.src = './assets/escudo-farao-dark.png';
+    crestDarkImg.onload = () => renderAllCanvases();
+
+    const jogadataLogoImg = new Image();
+    jogadataLogoImg.crossOrigin = 'anonymous';
+    jogadataLogoImg.src = './assets/logo-jogadata.png';
+    jogadataLogoImg.onload = () => renderAllCanvases();
+
+    function getActiveCrest(isLightBg) {
+        const img = isLightBg ? crestLightImg : crestDarkImg;
+        return (img.complete && img.naturalWidth > 0) ? img : null;
+    }
+
+    function drawJogaDataBadge(ctx, x, y, iconSize, text, isLightBg) {
+        ctx.save();
+        ctx.font = '900 26px "Barlow Condensed", sans-serif';
+        const textW = ctx.measureText(text).width;
+        const padX = isLightBg ? 14 : 0;
+        const padY = isLightBg ? 8 : 0;
+        const gap = 10;
+        const totalW = padX * 2 + iconSize + gap + textW;
+        const totalH = iconSize + padY * 2;
+
+        if (isLightBg) {
+            ctx.fillStyle = '#0A0C10';
+            ctx.fillRect(x, y - totalH / 2, totalW, totalH);
+        }
+
+        if (jogadataLogoImg.complete && jogadataLogoImg.naturalWidth > 0) {
+            ctx.drawImage(jogadataLogoImg, x + padX, y - iconSize / 2, iconSize, iconSize);
+        }
+        ctx.fillStyle = '#FFD400';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x + padX + iconSize + gap, y + 1);
+        ctx.restore();
+    }
+
+    const API_KEY_STORAGE = 'farao_gemini_api_key_v1';
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__t);
+        window.__t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function initDate() {
+        const d = new Date();
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        document.getElementById('roundDate').value = iso;
+    }
+
+    function formatDateBR(iso) {
+        if (!iso || !iso.includes('-')) return '—';
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    function formatDateLong(iso) {
+        if (!iso || !iso.includes('-')) return 'PELADA DO FARAÓ';
+        const months = ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+        const [y, m, d] = iso.split('-');
+        return `${d} DE ${months[Number(m) - 1] || ''} • ${y}`;
+    }
+
+    function buildDefaultAthletes(formationSize) {
+        const slots = FORMATIONS[formationSize];
+        const defaults = [
+            { name: 'Breno', goals: 2, assists: 2 },
+            { name: 'Caio Vaz', goals: 1, assists: 1 },
+            { name: 'Ygor', goals: 1, assists: 1 },
+            { name: 'Rodrigo Diarista', goals: 0, assists: 2 },
+            { name: 'Danilove', goals: 1, assists: 0 },
+            { name: 'Fabiano', goals: 2, assists: 0 },
+            { name: 'Tito', goals: 0, assists: 1 }
+        ];
+        return slots.map((slot, idx) => {
+            const prev = athletes[idx];
+            const def = defaults[idx] || { name: `Atleta ${idx + 1}`, goals: 0, assists: 0 };
+            return {
+                role: slot.role,
+                x: slot.x,
+                y: slot.y,
+                name: prev ? prev.name : def.name,
+                goals: prev ? prev.goals : def.goals,
+                assists: prev ? prev.assists : def.assists,
+                face: prev ? prev.face : null // { cx: 0..1, cy: 0..1 }
+            };
+        });
+    }
+
+    function renderAthleteRows() {
+        const wrap = document.getElementById('athleteRows');
+        wrap.innerHTML = '';
+        athletes.forEach((a, idx) => {
+            const row = document.createElement('div');
+            row.className = `athlete-row ${pickingIndex === idx ? 'picking' : ''}`;
+
+            const posEl = document.createElement('div');
+            posEl.className = 'pos-tag';
+            posEl.textContent = a.role;
+
+            const nameEl = document.createElement('input');
+            nameEl.type = 'text';
+            nameEl.value = a.name;
+            nameEl.placeholder = 'Nome';
+            nameEl.addEventListener('input', () => {
+                athletes[idx].name = nameEl.value;
+                renderAllCanvases();
+                renderFacePins();
+            });
+
+            const goalsEl = document.createElement('input');
+            goalsEl.type = 'number';
+            goalsEl.min = '0';
+            goalsEl.max = '20';
+            goalsEl.value = a.goals;
+            goalsEl.title = 'Gols';
+            goalsEl.addEventListener('input', () => {
+                athletes[idx].goals = Math.max(0, Number(goalsEl.value) || 0);
+                renderAllCanvases();
+            });
+
+            const astEl = document.createElement('input');
+            astEl.type = 'number';
+            astEl.min = '0';
+            astEl.max = '20';
+            astEl.value = a.assists;
+            astEl.title = 'Assistências';
+            astEl.addEventListener('input', () => {
+                athletes[idx].assists = Math.max(0, Number(astEl.value) || 0);
+                renderAllCanvases();
+            });
+
+            const faceBtn = document.createElement('button');
+            faceBtn.type = 'button';
+            faceBtn.className = `pick-face-btn ${a.face ? 'has-face' : ''} ${pickingIndex === idx ? 'active' : ''}`;
+            faceBtn.title = 'Clique aqui e depois no rosto do atleta na foto';
+            faceBtn.textContent = a.face ? '✓' : '🎯';
+            faceBtn.addEventListener('click', () => {
+                if (!uploadedImg) {
+                    showToast('Suba primeiro a foto do time acima!');
+                    return;
+                }
+                pickingIndex = pickingIndex === idx ? null : idx;
+                updatePickingUI();
+                renderAthleteRows();
+            });
+
+            row.append(posEl, nameEl, goalsEl, astEl, faceBtn);
+            wrap.appendChild(row);
+        });
+    }
+
+    function updatePickingUI() {
+        const inst = document.getElementById('cropInstruction');
+        if (pickingIndex !== null && athletes[pickingIndex]) {
+            inst.style.display = 'block';
+            document.getElementById('pickingPlayerName').textContent = `${athletes[pickingIndex].name} (${athletes[pickingIndex].role})`;
+        } else {
+            inst.style.display = 'none';
+        }
+    }
+
+    function renderFacePins() {
+        const stage = document.getElementById('photoCropStage');
+        stage.querySelectorAll('.face-pin').forEach(el => el.remove());
+        if (!uploadedImg) return;
+
+        athletes.forEach((a) => {
+            if (!a.face) return;
+            const pin = document.createElement('div');
+            pin.className = 'face-pin';
+            const diamPct = faceRadiusPct * 2;
+            pin.style.left = `${a.face.cx * 100}%`;
+            pin.style.top = `${a.face.cy * 100}%`;
+            pin.style.width = `${diamPct}%`;
+            pin.style.aspectRatio = '1 / 1';
+
+            const lbl = document.createElement('div');
+            lbl.className = 'face-pin-label';
+            lbl.textContent = a.name.split(' ')[0].toUpperCase();
+            pin.appendChild(lbl);
+            stage.appendChild(pin);
+        });
+    }
+
+    // =========================================================================
+    // UPLOAD DE FOTO E RECORTE FACIAL
+    // =========================================================================
+    document.getElementById('teamPhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            uploadedDataUrl = ev.target.result;
+            const img = new Image();
+            img.onload = () => {
+                uploadedImg = img;
+                document.getElementById('photoPreviewImg').src = uploadedDataUrl;
+                document.getElementById('photoCropStage').style.display = 'block';
+                document.getElementById('cropZoomRow').style.display = 'grid';
+                if ('FaceDetector' in window) {
+                    document.getElementById('autoDetectFacesBtn').style.display = 'inline-flex';
+                }
+                pickingIndex = 0;
+                updatePickingUI();
+                renderAthleteRows();
+                renderFacePins();
+                renderAllCanvases();
+                showToast('Foto carregada! Clique em cada rosto para recortar.');
+            };
+            img.src = uploadedDataUrl;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('photoPreviewImg').addEventListener('click', (e) => {
+        if (!uploadedImg || pickingIndex === null) return;
+        const rect = e.target.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) / rect.width;
+        const cy = (e.clientY - rect.top) / rect.height;
+        athletes[pickingIndex].face = { cx, cy };
+
+        // Avança automaticamente para o próximo atleta sem rosto
+        const nextMissing = athletes.findIndex((a, i) => i > pickingIndex && !a.face);
+        const anyMissing = athletes.findIndex(a => !a.face);
+        pickingIndex = nextMissing !== -1 ? nextMissing : (anyMissing !== -1 ? anyMissing : null);
+
+        updatePickingUI();
+        renderAthleteRows();
+        renderFacePins();
+        renderAllCanvases();
+    });
+
+    document.getElementById('autoDetectFacesBtn').addEventListener('click', async () => {
+        if (!uploadedImg || !('FaceDetector' in window)) return;
+        try {
+            const detector = new window.FaceDetector({ fastMode: false, maxDetectedFaces: 10 });
+            const faces = await detector.detect(uploadedImg);
+            if (!faces.length) {
+                showToast('Nenhum rosto detectado automaticamente — clique manualmente.');
+                return;
+            }
+            faces.sort((a, b) => a.boundingBox.x - b.boundingBox.x);
+            faces.slice(0, athletes.length).forEach((f, idx) => {
+                const b = f.boundingBox;
+                athletes[idx].face = {
+                    cx: (b.x + b.width / 2) / uploadedImg.width,
+                    cy: (b.y + b.height / 2) / uploadedImg.height
+                };
+            });
+            pickingIndex = null;
+            updatePickingUI();
+            renderAthleteRows();
+            renderFacePins();
+            renderAllCanvases();
+            showToast(`${Math.min(faces.length, athletes.length)} rostos detectados!`);
+        } catch {
+            showToast('Use o clique manual em cada rosto na foto.');
+        }
+    });
+
+    document.getElementById('faceRadiusSlider').addEventListener('input', (e) => {
+        faceRadiusPct = Number(e.target.value);
+        renderFacePins();
+        renderCard2();
+    });
+
+    document.getElementById('photoFocusY').addEventListener('input', (e) => {
+        photoFocusY = Number(e.target.value);
+        renderCard1();
+    });
+
+    // =========================================================================
+    // DESENHO DO CARD 1: CAPA TIME DA RODADA (1080×1350 JOGADATA EDITION)
+    // =========================================================================
+    function drawCoverImage(ctx, img, x, y, w, h, focusYPct = 35) {
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (imgRatio > boxRatio) {
+            sw = img.height * boxRatio;
+            sx = (img.width - sw) / 2;
+        } else {
+            sh = img.width / boxRatio;
+            sy = (img.height - sh) * (focusYPct / 100);
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function drawPharaohCrest(ctx, x, y, height, isLightBg, showStars = true) {
+        const crest = getActiveCrest(isLightBg);
+        ctx.save();
+        if (showStars) {
+            ctx.fillStyle = isLightBg ? '#0A0C10' : '#FFD400';
+            ctx.font = `900 ${Math.round(height * 0.20)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('★ ★', x, y - height * 0.54);
+        }
+        if (crest) {
+            const ratio = crest.naturalWidth / crest.naturalHeight;
+            const drawH = height;
+            const drawW = drawH * ratio;
+            ctx.drawImage(crest, x - drawW / 2, y - drawH / 2, drawW, drawH);
+        }
+        ctx.restore();
+    }
+
+    function renderCard1() {
+        const canvas = document.getElementById('card1Canvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1080, H = 1350;
+        const T = THEMES[currentThemeKey];
+        const dateIso = document.getElementById('roundDate').value;
+        const roundNum = document.getElementById('roundNumber').value.trim() || '—';
+        const campaign = document.getElementById('teamCampaign').value.trim() || '—';
+        const points = document.getElementById('teamPoints').value.trim() || '—';
+        const totalGoals = athletes.reduce((s, a) => s + a.goals, 0);
+
+        // Fundo
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, T.bg1);
+        bgGrad.addColorStop(1, T.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Elementos geométricos sutis (broadcast esportivo)
+        ctx.save();
+        ctx.strokeStyle = T.isLight ? 'rgba(10,12,16,0.08)' : 'rgba(255,212,0,0.08)';
+        ctx.lineWidth = 2;
+        for (let gx = 0; gx < W; gx += 72) {
+            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        if (currentThemeKey === 'broadcast') {
+            ctx.fillStyle = T.accent;
+            ctx.fillRect(0, 0, 26, H);
+            const spot = ctx.createRadialGradient(W * 0.5, 0, 20, W * 0.5, 0, 680);
+            spot.addColorStop(0, 'rgba(255, 195, 0, 0.22)');
+            spot.addColorStop(1, 'rgba(255, 195, 0, 0)');
+            ctx.fillStyle = spot;
+            ctx.fillRect(0, 0, W, 680);
+        } else if (currentThemeKey === 'obsidiana') {
+            ctx.fillStyle = 'rgba(255, 212, 0, 0.08)';
+            ctx.beginPath();
+            ctx.moveTo(W * 0.62, 0);
+            ctx.lineTo(W, 0);
+            ctx.lineTo(W, 380);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+
+        // Cabeçalho superior
+        const padX = currentThemeKey === 'broadcast' ? 76 : 64;
+        ctx.fillStyle = T.accent;
+        ctx.font = '700 24px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`PELADA DO FARAÓ  •  RODADA ${roundNum}`, padX, 86);
+
+        ctx.fillStyle = T.text;
+        ctx.font = '900 108px "Barlow Condensed", sans-serif';
+        ctx.fillText('TIME DA RODADA', padX, 186);
+
+        // Data + Escudo oficial direita
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.textMuted;
+        ctx.font = '700 22px "JetBrains Mono", monospace';
+        ctx.fillText(formatDateBR(dateIso), W - 186, 86);
+        drawPharaohCrest(ctx, W - 114, 134, 134, T.isLight, true);
+        ctx.textAlign = 'left';
+
+        // Foto principal do time
+        const photoX = padX;
+        const photoY = 232;
+        const photoW = W - padX - 64;
+        const photoH = 740;
+
+        ctx.save();
+        ctx.fillStyle = '#141820';
+        ctx.fillRect(photoX, photoY, photoW, photoH);
+        if (uploadedImg) {
+            drawCoverImage(ctx, uploadedImg, photoX, photoY, photoW, photoH, photoFocusY);
+            // Gradiente inferior suave sobre a foto
+            const fade = ctx.createLinearGradient(0, photoY + photoH - 220, 0, photoY + photoH);
+            fade.addColorStop(0, 'rgba(8,10,14,0)');
+            fade.addColorStop(1, 'rgba(8,10,14,0.88)');
+            ctx.fillStyle = fade;
+            ctx.fillRect(photoX, photoY + photoH - 220, photoW, 220);
+        } else {
+            ctx.fillStyle = '#8E98A8';
+            ctx.font = '700 32px "Barlow Condensed", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SUBA A FOTO DO TIME DA RODADA AO LADO', photoX + photoW / 2, photoY + photoH / 2);
+            ctx.textAlign = 'left';
+        }
+        // Borda estilizada
+        ctx.strokeStyle = T.accent;
+        ctx.lineWidth = currentThemeKey === 'solar' ? 8 : 4;
+        ctx.strokeRect(photoX, photoY, photoW, photoH);
+
+        // Nomes dos atletas na base da foto
+        const namesLine = athletes.map(a => a.name.toUpperCase()).join('  •  ');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 22px "Barlow Condensed", sans-serif';
+        ctx.fillText(namesLine.slice(0, 74), photoX + 24, photoY + photoH - 28);
+        ctx.restore();
+
+        // Barra de estatísticas da rodada
+        const statsY = 1012;
+        const statsH = 190;
+        ctx.fillStyle = T.cardSurface;
+        ctx.fillRect(photoX, statsY, photoW, statsH);
+        ctx.fillStyle = T.isLight ? '#0A0C10' : T.accent;
+        ctx.fillRect(photoX, statsY, photoW, 6);
+
+        const cols = [
+            { label: 'CAMPANHA', val: campaign },
+            { label: 'PONTUAÇÃO', val: points },
+            { label: 'GOLS DO TIME', val: `${totalGoals} GOLS` },
+            { label: 'FORMATO', val: `${currentFormation} + GOL` }
+        ];
+        const colW = photoW / cols.length;
+        cols.forEach((c, i) => {
+            const cx = photoX + colW * i + colW / 2;
+            if (i > 0) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(photoX + colW * i, statsY + 34);
+                ctx.lineTo(photoX + colW * i, statsY + statsH - 34);
+                ctx.stroke();
+            }
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#A3AEBF';
+            ctx.font = '700 20px "JetBrains Mono", monospace';
+            ctx.fillText(c.label, cx, statsY + 68);
+            ctx.fillStyle = '#FFD400';
+            ctx.font = '900 50px "Barlow Condensed", sans-serif';
+            ctx.fillText(c.val, cx, statsY + 136);
+        });
+
+        // Rodapé com logo oficial JogaData + @PELADADOFARAO
+        drawJogaDataBadge(ctx, padX, H - 62, 34, 'JOGADATA  •  FUTEBOL COM DADOS', T.isLight);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.accent;
+        ctx.font = '700 22px "JetBrains Mono", monospace';
+        ctx.fillText('@PELADADOFARAO', W - 64, H - 55);
+    }
+
+    // =========================================================================
+    // DESENHO DO CARD 2: CAMPINHO TÁTICO (1080×1350)
+    // =========================================================================
+    function renderCard2() {
+        const canvas = document.getElementById('card2Canvas');
+        const ctx = canvas.getContext('2d');
+        const W = 1080, H = 1350;
+        const T = THEMES[currentThemeKey];
+        const dateIso = document.getElementById('roundDate').value;
+        const roundNum = document.getElementById('roundNumber').value.trim() || '—';
+
+        // Fundo externo
+        ctx.fillStyle = T.bg1;
+        ctx.fillRect(0, 0, W, H);
+
+        // Cabeçalho superior com Escudo Oficial da Pelada do Faraó visível
+        ctx.fillStyle = T.accent;
+        ctx.font = '700 22px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`PELADA DO FARAÓ  •  ${formatDateLong(dateIso)}`, 56, 60);
+
+        ctx.fillStyle = T.text;
+        ctx.font = '900 58px "Barlow Condensed", sans-serif';
+        ctx.fillText('SELEÇÃO DA RODADA', 56, 122);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.accent;
+        ctx.font = '900 30px "Barlow Condensed", sans-serif';
+        ctx.fillText(`RODADA ${roundNum} • ${currentFormation}+G`, W - 168, 118);
+        drawPharaohCrest(ctx, W - 102, 86, 108, T.isLight, true);
+        ctx.textAlign = 'left';
+
+        // Área do Campinho
+        const px = 48, py = 160, pw = W - 96, ph = H - 235;
+        const pGrad = ctx.createLinearGradient(0, py, 0, py + ph);
+        pGrad.addColorStop(0, T.pitchBg1);
+        pGrad.addColorStop(1, T.pitchBg2);
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(px, py, pw, ph);
+
+        // Listras de gramado
+        const stripeH = ph / 10;
+        ctx.fillStyle = T.pitchStripe;
+        for (let i = 0; i < 10; i += 2) {
+            ctx.fillRect(px, py + i * stripeH, pw, stripeH);
+        }
+
+        // Linhas táticas do campo
+        ctx.strokeStyle = T.pitchLine;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(px + 26, py + 26, pw - 52, ph - 52);
+
+        // Linha do meio e círculo central
+        const midY = py + ph / 2;
+        ctx.beginPath();
+        ctx.moveTo(px + 26, midY);
+        ctx.lineTo(px + pw - 26, midY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(px + pw / 2, midY, 125, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Grandes áreas (topo e base)
+        const boxW = 460, boxH = 175;
+        ctx.strokeRect(px + (pw - boxW) / 2, py + 26, boxW, boxH);
+        ctx.strokeRect(px + (pw - boxW) / 2, py + ph - 26 - boxH, boxW, boxH);
+
+        // Marca d'água oficial do Faraó no círculo central + logo JogaData no topo da área
+        const wmCrest = getActiveCrest(false);
+        if (wmCrest) {
+            ctx.save();
+            ctx.globalAlpha = 0.14;
+            const wmH = 190;
+            const wmW = wmH * (wmCrest.naturalWidth / wmCrest.naturalHeight);
+            ctx.drawImage(wmCrest, px + pw / 2 - wmW / 2, midY - wmH / 2, wmW, wmH);
+            ctx.restore();
+        }
+        drawJogaDataBadge(ctx, px + pw / 2 - 86, py + 72, 28, 'JOGADATA', false);
+
+        // Desenha cada jogador na posição tática
+        const avatarR = currentFormation === 6 ? 78 : 84;
+        athletes.forEach((a) => {
+            const cx = px + pw * a.x;
+            const cy = py + ph * a.y;
+
+            // Sombra externa
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(cx, cy, avatarR + 5, 0, Math.PI * 2);
+            ctx.fillStyle = T.ring;
+            ctx.fill();
+            ctx.restore();
+
+            // Avatar circular recortado da foto
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, avatarR, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            if (uploadedImg && a.face) {
+                const radPx = uploadedImg.width * (faceRadiusPct / 100);
+                const sx = Math.max(0, a.face.cx * uploadedImg.width - radPx);
+                const sy = Math.max(0, a.face.cy * uploadedImg.height - radPx);
+                const sSize = radPx * 2;
+                ctx.drawImage(uploadedImg, sx, sy, sSize, sSize, cx - avatarR, cy - avatarR, avatarR * 2, avatarR * 2);
+            } else {
+                ctx.fillStyle = '#1B2230';
+                ctx.fillRect(cx - avatarR, cy - avatarR, avatarR * 2, avatarR * 2);
+                ctx.fillStyle = '#FFD400';
+                ctx.font = '900 54px "Barlow Condensed", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText((a.name || '?').slice(0, 2).toUpperCase(), cx, cy + 18);
+            }
+            ctx.restore();
+
+            // Badges de estatística (gols e assistências) no canto superior direito do círculo
+            const statBadges = [];
+            if (a.goals > 0) statBadges.push(`⚽ ${a.goals}`);
+            if (a.assists > 0) statBadges.push(`AST ${a.assists}`);
+            if (statBadges.length > 0) {
+                const badgeText = statBadges.join(' · ');
+                ctx.font = '700 19px "JetBrains Mono", monospace';
+                const bw = Math.max(66, ctx.measureText(badgeText).width + 22);
+                const bx = cx + avatarR * 0.42;
+                const by = cy - avatarR - 6;
+                ctx.fillStyle = '#FFD400';
+                ctx.fillRect(bx, by, bw, 32);
+                ctx.strokeStyle = '#080A0E';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(bx, by, bw, 32);
+                ctx.fillStyle = '#080A0E';
+                ctx.textAlign = 'center';
+                ctx.fillText(badgeText, bx + bw / 2, by + 22);
+            }
+
+            // Tarja de Nome + Posição abaixo do círculo
+            const label = (a.name || 'ATLETA').toUpperCase();
+            ctx.font = '900 28px "Barlow Condensed", sans-serif';
+            const tw = Math.max(132, ctx.measureText(label).width + 36);
+            const lx = cx - tw / 2;
+            const ly = cy + avatarR + 12;
+
+            ctx.fillStyle = T.pillBg;
+            ctx.fillRect(lx, ly, tw, 40);
+            ctx.strokeStyle = T.ring;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(lx, ly, tw, 40);
+
+            ctx.fillStyle = T.pillText;
+            ctx.textAlign = 'center';
+            ctx.fillText(label, cx, ly + 30);
+        });
+
+        // Rodapé com logo oficial JogaData + @PELADADOFARAO
+        drawJogaDataBadge(ctx, 48, H - 38, 30, 'JOGADATA  •  SEU JOGO, SEUS NÚMEROS', T.isLight);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = T.accent;
+        ctx.font = '700 20px "JetBrains Mono", monospace';
+        ctx.fillText('@PELADADOFARAO', W - 48, H - 31);
+    }
+
+    function renderAllCanvases() {
+        renderCard1();
+        renderCard2();
+    }
+
+    // =========================================================================
+    // PROMPT & INTEGRAÇÃO COM API DO GEMINI (TEXTO + NANO BANANA)
+    // =========================================================================
+    function buildCaptionPrompt() {
+        const dateIso = document.getElementById('roundDate').value;
+        const roundNum = document.getElementById('roundNumber').value.trim();
+        const campaign = document.getElementById('teamCampaign').value.trim();
+        const points = document.getElementById('teamPoints').value.trim();
+        const story = document.getElementById('roundStory').value.trim() || 'Rodada muito equilibrada e disputada até o fim.';
+        const tone = document.getElementById('captionTone').value;
+
+        const toneMap = {
+            epico: 'Tom épico, empolgante e esportivo de decisão de campeonato, fiel ao estilo da Pelada do Faraó.',
+            resenha: 'Tom descontraído de resenha de pelada e futebol amador, com bom humor saudável mas valorizando quem jogou muito.',
+            analitico: 'Tom analítico e moderno, destacando impacto estatístico, eficiência e desempenho por setor.'
+        };
+
+        const byRole = (r) => athletes.filter(a => a.role === r).map(a =>
+            `${a.name} (${a.goals} gols, ${a.assists} assistências)`
+        ).join('; ');
+
+        return [
+            'Você é o redator oficial do Instagram da Pelada do Faraó (powered by JogaData).',
+            'Escreva a legenda do post do TIME DA RODADA em português do Brasil.',
+            '',
+            'REGRAS INEGOCIÁVEIS (ANTI-ALUCINAÇÃO):',
+            '- Use EXCLUSIVAMENTE os gols, assistências, nomes e campanha informados abaixo. NUNCA invente gols, assistências ou placares.',
+            '- Destaque individualmente CADA atleta listado, agrupado nos 4 setores: 🧤 No Gol, 🧱 Na Zaga, 🧠 No Meio-Campo e 🎯 No Ataque.',
+            `- ${toneMap[tone]}`,
+            '- Comece com uma manchete curta em CAIXA ALTA com emoji 🔥 e um parágrafo de abertura usando o relato da rodada.',
+            '- Feche com uma pergunta engajadora para os comentários + as hashtags exatas: #FutebolComDados #JogaData #SeuJogoSeusNumeros',
+            '',
+            'DADOS OFICIAIS DA ATA:',
+            `- Rodada: ${roundNum} | Data: ${formatDateBR(dateIso)} | Formato: ${currentFormation} na linha + Goleiro`,
+            `- Campanha do Time Campeão: ${campaign} (${points})`,
+            `- Goleiro: ${byRole('GOL')}`,
+            `- Zaga: ${byRole('ZAG')}`,
+            `- Meio-Campo: ${byRole('MEI')}`,
+            `- Ataque: ${byRole('ATA')}`,
+            '',
+            'RELATO DOS BASTIDORES DA RODADA (ESCRITO PELO ORGANIZADOR):',
+            story
+        ].join('\n');
+    }
+
+    async function callGeminiCaption() {
+        const key = document.getElementById('geminiApiKey').value.trim();
+        if (!key) {
+            showToast('Cole sua Gemini API Key ou clique em "Copiar Prompt"!');
+            return;
+        }
+        sessionStorage.setItem(API_KEY_STORAGE, key);
+
+        const model = document.getElementById('geminiModel').value;
+        const btn = document.getElementById('generateCaptionBtn');
+        const status = document.getElementById('aiStatusLine');
+        btn.disabled = true;
+        status.textContent = `Chamando ${model}...`;
+
+        try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': key
+                },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: buildCaptionPrompt() }] }],
+                    generationConfig: { temperature: 0.7 }
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+            const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text).filter(Boolean).join('\n') || '';
+            if (!text) throw new Error('Resposta vazia do Gemini.');
+            document.getElementById('captionOutput').value = text;
+            status.textContent = `Legenda gerada com sucesso via ${model}!`;
+            showToast('Legenda gerada!');
+        } catch (err) {
+            status.textContent = `Erro na API Gemini: ${err.message}`;
+            showToast('Falha ao chamar API do Gemini.');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function callNanoBananaPoster() {
+        const key = document.getElementById('geminiApiKey').value.trim();
+        if (!key) {
+            showToast('Informe sua Gemini API Key para usar o Nano Banana.');
+            return;
+        }
+        if (!uploadedDataUrl) {
+            showToast('Suba primeiro a foto do time da rodada!');
+            return;
+        }
+        sessionStorage.setItem(API_KEY_STORAGE, key);
+
+        const btn = document.getElementById('generateNanoBananaBtn');
+        const status = document.getElementById('aiStatusLine');
+        btn.disabled = true;
+        status.textContent = 'Gerando capa esportiva no Nano Banana (Gemini Image)...';
+
+        try {
+            const [meta, b64] = uploadedDataUrl.split(',');
+            const mimeType = (meta.match(/data:(.*?);/) || [])[1] || 'image/jpeg';
+            const dateBR = formatDateBR(document.getElementById('roundDate').value);
+            const roundNum = document.getElementById('roundNumber').value.trim();
+            const themeName = THEMES[currentThemeKey].name;
+
+            const prompt = `Create a high-end modern sports broadcast style Instagram poster (4:5 vertical aspect ratio) featuring the exact football team from the first photo AND placing the official "Pelada do Faraó" crest from the second image cleanly in the top header (transparent background, no white box). Preserve every player's real face and likeness accurately. Color palette strictly obsidian black (#0A0C10) and solar gold yellow (#FFD400), style "${themeName}", stadium night lighting, crisp modern sports broadcast graphic design. Clean bold typography: "TIME DA RODADA", "RODADA ${roundNum} • ${dateBR}". Ultra sharp, editorial football graphic, no extra people added.`;
+
+            // Converte escudo oficial para base64 para enviar junto ao Nano Banana
+            let crestB64 = null;
+            const crestImg = getActiveCrest(THEMES[currentThemeKey].isLight);
+            if (crestImg) {
+                const tmp = document.createElement('canvas');
+                tmp.width = crestImg.naturalWidth;
+                tmp.height = crestImg.naturalHeight;
+                tmp.getContext('2d').drawImage(crestImg, 0, 0);
+                crestB64 = tmp.toDataURL('image/png').split(',')[1];
+            }
+
+            const reqParts = [
+                { text: prompt },
+                { inlineData: { mimeType, data: b64 } }
+            ];
+            if (crestB64) {
+                reqParts.push({ inlineData: { mimeType: 'image/png', data: crestB64 } });
+            }
+
+            const modelsToTry = ['gemini-3-pro-image-preview', 'gemini-2.5-flash-image'];
+            let generatedSrc = null;
+            let lastErr = '';
+
+            for (const imgModel of modelsToTry) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(imgModel)}:generateContent`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-goog-api-key': key
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: reqParts }],
+                        generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    lastErr = data?.error?.message || `HTTP ${res.status}`;
+                    continue;
+                }
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const imgPart = parts.find(p => p.inlineData?.data);
+                if (imgPart) {
+                    generatedSrc = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+                    status.textContent = `Capa conceito gerada via ${imgModel}!`;
+                    break;
+                }
+            }
+
+            if (!generatedSrc) throw new Error(lastErr || 'Nenhuma imagem retornada pelo modelo.');
+            document.getElementById('aiPosterImg').src = generatedSrc;
+            document.getElementById('aiPosterBox').style.display = 'block';
+            showToast('Capa Nano Banana pronta!');
+        } catch (err) {
+            status.textContent = `Erro Nano Banana: ${err.message}`;
+            showToast('Não foi possível gerar imagem via API.');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // =========================================================================
+    // EVENTOS E DOWNLOADS
+    // =========================================================================
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentThemeKey = btn.dataset.theme;
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b === btn));
+            renderAllCanvases();
+        });
+    });
+
+    document.getElementById('randomizeThemeBtn').addEventListener('click', () => {
+        const keys = Object.keys(THEMES);
+        const others = keys.filter(k => k !== currentThemeKey);
+        currentThemeKey = others[Math.floor(Math.random() * others.length)];
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === currentThemeKey));
+        renderAllCanvases();
+        showToast(`Tema: ${THEMES[currentThemeKey].name}`);
+    });
+
+    document.getElementById('formationSelect').addEventListener('change', (e) => {
+        currentFormation = Number(e.target.value);
+        athletes = buildDefaultAthletes(currentFormation);
+        renderAthleteRows();
+        renderFacePins();
+        renderAllCanvases();
+    });
+
+    ['roundDate', 'roundNumber', 'teamCampaign', 'teamPoints'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderAllCanvases);
+    });
+
+    document.getElementById('generateCaptionBtn').addEventListener('click', callGeminiCaption);
+    document.getElementById('generateNanoBananaBtn').addEventListener('click', callNanoBananaPoster);
+
+    document.getElementById('copyPromptBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(buildCaptionPrompt()).then(() => showToast('Prompt copiado! Cole no Gemini.'));
+    });
+
+    document.getElementById('copyCaptionBtn').addEventListener('click', () => {
+        const txt = document.getElementById('captionOutput').value.trim();
+        if (!txt) return showToast('Gere a legenda primeiro!');
+        navigator.clipboard.writeText(txt).then(() => showToast('Legenda copiada para o Instagram!'));
+    });
+
+    function downloadCanvas(canvasId, suffix) {
+        const canvas = document.getElementById(canvasId);
+        const link = document.createElement('a');
+        const r = document.getElementById('roundNumber').value.trim() || 'rodada';
+        link.download = `Pelada_do_Farao_R${r}_${suffix}_${currentThemeKey}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`PNG ${suffix} baixado!`);
+    }
+
+    document.getElementById('downloadCard1Btn').addEventListener('click', () => downloadCanvas('card1Canvas', 'Capa'));
+    document.getElementById('downloadCard2Btn').addEventListener('click', () => downloadCanvas('card2Canvas', 'Campinho'));
+    document.getElementById('downloadAiPosterBtn').addEventListener('click', () => {
+        const src = document.getElementById('aiPosterImg').src;
+        if (!src) return;
+        const link = document.createElement('a');
+        link.download = `Pelada_do_Farao_NanoBanana_${currentThemeKey}.png`;
+        link.href = src;
+        link.click();
+    });
+
+    // Inicialização (migra e limpa chave antiga do localStorage compartilhado)
+    initDate();
+    try { localStorage.removeItem(API_KEY_STORAGE); } catch {}
+    const savedKey = sessionStorage.getItem(API_KEY_STORAGE);
+    if (savedKey) document.getElementById('geminiApiKey').value = savedKey;
+    athletes = buildDefaultAthletes(currentFormation);
+    renderAthleteRows();
+    document.fonts.ready.then(renderAllCanvases);
+</script>
+</body>
+</html>

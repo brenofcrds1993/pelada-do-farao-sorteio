@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self';" />
+  <title>Pelada do Faraó · Portal Oficial JogaData</title>
+  <meta name="description" content="Acesse o Portal Oficial da Pelada do Faraó no JogaData: classificação, rodadas, seleção do mês, BID do jogador, stories, sorteio de times e estúdio do Time da Rodada." />
+  <meta property="og:title" content="Pelada do Faraó · Portal Oficial JogaData" />
+  <meta property="og:description" content="35 rodadas, 338 partidas, 705 gols e 491 assistências. Seu jogo levado a sério." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/logo-jogadata.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink: #0A0D12;
+      --ink-soft: #11161F;
+      --surface: rgba(255, 255, 255, 0.025);
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 212, 0, 0.45);
+      --yellow: #FFD400;
+      --white: #F5F0E8;
+      --slate: #8A93A3;
+      --green: #22C55E;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-body: 'Outfit', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--ink);
+      color: var(--white);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(rgba(245, 240, 232, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .top-accent {
+      height: 4px;
+      background: var(--yellow);
+      width: 100%;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 13, 18, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+      width: 100%;
+    }
+
+    .header-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand img.jd-logo { width: 30px; height: 30px; object-fit: contain; }
+    .brand-divider { width: 1px; height: 24px; background: var(--border); }
+    .brand img.farao-logo { width: 32px; height: 32px; object-fit: contain; }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1; }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 24px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .wordmark span { color: var(--yellow); }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--slate);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quick-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-nav a {
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--slate);
+      text-decoration: none;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quick-nav a:hover {
+      color: var(--yellow);
+      border-color: var(--border-strong);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    main { flex: 1; padding: 40px 0 56px; }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+
+    .hero-copy { display: flex; flex-direction: column; justify-content: center; }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kicker::before {
+      content: '';
+      width: 18px;
+      height: 2px;
+      background: var(--yellow);
+      display: inline-block;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(42px, 6.2vw, 68px);
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+    }
+
+    h1 span { color: var(--yellow); }
+
+    .hero-lead {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--slate);
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+
+    .hero-lead strong { color: var(--white); font-weight: 600; }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border);
+      background: var(--ink-soft);
+    }
+
+    .stat-cell {
+      padding: 12px 10px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-cell:last-child { border-right: none; }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 28px;
+      line-height: 1;
+      color: var(--yellow);
+    }
+
+    .stat-lbl {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+
+    .console-card {
+      border: 2px solid var(--border-strong);
+      background: linear-gradient(180deg, rgba(255, 212, 0, 0.06) 0%, rgba(17, 22, 31, 0.92) 42%);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .console-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .console-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+
+    .countdown-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--yellow);
+      padding: 3px 9px;
+    }
+
+    .countdown-badge.paused {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    .console-body h2 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 28px;
+      text-transform: uppercase;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .console-body p {
+      font-size: 14px;
+      color: var(--slate);
+      line-height: 1.5;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--yellow);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    .console-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 20px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover { background: #FFFFFF; transform: translateY(-1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 16px;
+      background: transparent;
+      color: var(--slate);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover { color: var(--white); border-color: rgba(255, 255, 255, 0.35); }
+
+    .section-block { margin-bottom: 44px; }
+    .section-block:last-child { margin-bottom: 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-head h3 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 32px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .section-head h3 span { color: var(--yellow); }
+
+    .section-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .module-card {
+      border: 1px solid var(--border);
+      background: var(--ink-soft);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .module-card:hover {
+      border-color: var(--yellow);
+      background: rgba(255, 212, 0, 0.04);
+      transform: translateY(-2px);
+    }
+
+    .module-top { display: flex; align-items: center; justify-content: space-between; }
+
+    .module-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: 0.1em;
+    }
+
+    .module-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--slate);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+    }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--white);
+    }
+
+    .module-desc { font-size: 13.5px; line-height: 1.5; color: var(--slate); }
+
+    /* Ferramentas da Pelada (Sorteio + Estúdio) */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .tool-card {
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(255, 212, 0, 0.04) 0%, var(--ink-soft) 55%);
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--yellow);
+      transform: translateY(-2px);
+    }
+
+    .tool-copy { display: flex; flex-direction: column; gap: 6px; }
+
+    .tool-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .tool-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 26px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .tool-desc { font-size: 13.5px; line-height: 1.45; color: var(--slate); }
+
+    .tool-arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--yellow);
+      padding: 8px 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0;
+      background: rgba(10, 13, 18, 0.85);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--slate);
+    }
+
+    .footer-links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+    .footer-links a {
+      color: var(--slate);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: color 0.15s ease;
+    }
+
+    .footer-links a:hover { color: var(--yellow); }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .modules-grid { grid-template-columns: repeat(2, 1fr); }
+      .tools-grid { grid-template-columns: 1fr; }
+      .quick-nav { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .status-pill { display: none; }
+      .stats-strip { grid-template-columns: repeat(3, 1fr); }
+      .stat-cell:nth-child(3) { border-right: none; }
+      .stat-cell:nth-child(4), .stat-cell:nth-child(5) { border-top: 1px solid var(--border); }
+      .modules-grid { grid-template-columns: 1fr; }
+      .tool-card { flex-direction: column; align-items: flex-start; }
+      .section-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+      main { padding: 28px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-accent"></div>
+
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="#acessar">
+        <img src="./assets/logo-jogadata.png" alt="JogaData" class="jd-logo" />
+        <div class="brand-divider"></div>
+        <img src="./assets/escudo-farao.png" alt="Pelada do Faraó" class="farao-logo" />
+        <div class="brand-text">
+          <div class="wordmark">JOGA<span>DATA</span></div>
+          <div class="brand-sub">Pelada do Faraó · 2026</div>
+        </div>
+      </a>
+
+      <div class="header-right">
+        <nav class="quick-nav" aria-label="Ferramentas da Pelada">
+          <a href="./sorteio.html">Sorteio</a>
+          <a href="./estudio.html">Estúdio</a>
+          <a href="./ata.html">Ata A4</a>
+        </nav>
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>Atualizado · Rodada 35</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <!-- Hero + Redirect Console -->
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <div class="kicker">Portal Oficial da Comunidade</div>
+          <h1>Seu jogo <span>levado a sério.</span></h1>
+          <p class="hero-lead">
+            Todos os números da <strong>Pelada do Faraó</strong> registrados rodada a rodada — da artilharia à Seleção do Mês, direto no celular e prontos para agitar a resenha.
+          </p>
+
+          <div class="stats-strip" aria-label="Números da Temporada 2026">
+            <div class="stat-cell">
+              <div class="stat-val">35</div>
+              <div class="stat-lbl">Rodadas</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">338</div>
+              <div class="stat-lbl">Partidas</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">705</div>
+              <div class="stat-lbl">Gols</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">491</div>
+              <div class="stat-lbl">Assistências</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">113</div>
+              <div class="stat-lbl">Atletas</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="console-card" id="acessar">
+          <div class="console-top">
+            <span class="console-tag">Portal da Pelada do Faraó</span>
+            <span class="countdown-badge" id="countdownBadge">ABRINDO EM 8s</span>
+          </div>
+
+          <div class="console-body">
+            <h2>Entrando no Portal do Faraó</h2>
+            <p id="consoleStatus">
+              Você vai entrar automaticamente em alguns segundos. Se quiser ver antes o que tem por lá ou usar o Sorteio e o Estúdio, pause a contagem abaixo.
+            </p>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="console-actions">
+            <a id="ctaPortal" class="btn-primary" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+              <span>Acessar Portal Agora</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" id="togglePause" class="btn-secondary">
+              Pausar redirecionamento automático
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- 6 Abas Overview -->
+      <section class="section-block">
+        <div class="section-head">
+          <div>
+            <div class="kicker">O que você encontra lá dentro</div>
+            <h3>Tudo sobre a <span>Temporada</span></h3>
+          </div>
+          <div class="section-hint">Toque em qualquer card para entrar no portal</div>
+        </div>
+
+        <div class="modules-grid">
+          <a class="module-card" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+            <div class="module-top">
+              <span class="module-num">01 · VISÃO GERAL</span>
+              <span class="module-badge">Resumo</span>
+            </div>
+            <div class="module-title">Números & Top 5</div>
+            <p class="module-desc">
+              Os grandes números do ano, quem lidera em pontos, gols, assistências e média por pelada, além do atalho direto para os vídeos da TvFARAÓ.
+            </p>
+          </a>
+
+          <a class="module-card" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+            <div class="module-top">
+              <span class="module-num">02 · CLASSIFICAÇÃO</span>
+              <span class="module-badge">Ranking</span>
+            </div>
+            <div class="module-title">Tabela da Temporada</div>
+            <p class="module-desc">
+              Ranking completo da galera com filtro por posição e ordenação por pontos, jogos, média, gols, assistências, jogos sem sofrer gol e cartões.
+            </p>
+          </a>
+
+          <a class="module-card" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+            <div class="module-top">
+              <span class="module-num">03 · RODADAS</span>
+              <span class="module-badge">Histórico</span>
+            </div>
+            <div class="module-title">Rodada a Rodada</div>
+            <p class="module-desc">
+              Placares de cada jogo da noite, time campeão, os destaques do dia (Craque, Artilheiro e Garçom), melhores momentos e o desempenho de cada jogador.
+            </p>
+          </a>
+
+          <a class="module-card" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+            <div class="module-top">
+              <span class="module-num">04 · SELEÇÃO DO MÊS</span>
+              <span class="module-badge">Campinho</span>
+            </div>
+            <div class="module-title">Os Melhores do Mês</div>
+            <p class="module-desc">
+              Os 2 maiores pontuadores de cada posição (Ataque, Meio e Zaga) escalados no campinho mês a mês. Escolha o mês e veja quem brilhou.
+            </p>
+          </a>
+
+          <a class="module-card" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+            <div class="module-top">
+              <span class="module-num">05 · BID DO ATLETA</span>
+              <span class="module-badge">Perfil</span>
+            </div>
+            <div class="module-title">Ficha do Jogador</div>
+            <p class="module-desc">
+              Posição no ranking geral, evolução rodada a rodada, mural de conquistas (Craque, Artilheiro, Garçom e Seleções) e card pronto para mandar no grupo.
+            </p>
+          </a>
+
+          <a class="module-card" href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">
+            <div class="module-top">
+              <span class="module-num">06 · STORIES</span>
+              <span class="module-badge">Resenha</span>
+            </div>
+            <div class="module-title">Resumo em Slides</div>
+            <p class="module-desc">
+              Retrospectiva vertical de cada rodada pronta para baixar e postar no Instagram ou agitar o grupo do WhatsApp depois da pelada.
+            </p>
+          </a>
+        </div>
+      </section>
+
+      <!-- Ferramentas da Pelada (Sorteio + Estúdio) -->
+      <section class="section-block">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Pré e Pós-Jogo da Diretoria</div>
+            <h3>Ferramentas da <span>Pelada</span></h3>
+          </div>
+          <div class="section-hint">Acesso direto sem sair do site</div>
+        </div>
+
+        <div class="tools-grid">
+          <a class="tool-card" href="./sorteio.html">
+            <div class="tool-copy">
+              <span class="tool-tag">Antes da Pelada</span>
+              <div class="tool-title">Sorteio de Times</div>
+              <p class="tool-desc">
+                Cola a lista do WhatsApp, equilibra os 4 times (5 ou 6 na linha) com algoritmo transparente e gera a imagem pronta pro grupo.
+              </p>
+            </div>
+            <span class="tool-arrow">Abrir →</span>
+          </a>
+
+          <a class="tool-card" href="./estudio.html">
+            <div class="tool-copy">
+              <span class="tool-tag">Depois da Pelada</span>
+              <div class="tool-title">Estúdio Time da Rodada</div>
+              <p class="tool-desc">
+                Monta as artes oficiais do time campeão (foto + campinho com o rosto de cada jogador) e gera a legenda pronta pro Instagram.
+              </p>
+            </div>
+            <span class="tool-arrow">Abrir →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>JOGADATA · Pelada do Faraó · Temporada 2026</span>
+      <div class="footer-links">
+        <a href="https://d1ljzzh2juvgmi.cloudfront.net/p/farao">Portal Oficial</a>
+        <span>•</span>
+        <a href="./sorteio.html">Sorteio de Times</a>
+        <span>•</span>
+        <a href="./estudio.html">Estúdio Time da Rodada</a>
+        <span>•</span>
+        <a href="./ata.html">Ata Oficial A4</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const TARGET_URL = 'https://d1ljzzh2juvgmi.cloudfront.net/p/farao';
+      const TOTAL_MS = 8000;
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get('go') === '1') {
+        window.location.replace(TARGET_URL);
+        return;
+      }
+
+      let paused = params.get('pause') === '1';
+      let remainingMs = TOTAL_MS;
+      let lastTick = performance.now();
+
+      const badge = document.getElementById('countdownBadge');
+      const fill = document.getElementById('progressFill');
+      const status = document.getElementById('consoleStatus');
+      const pauseBtn = document.getElementById('togglePause');
+
+      function updateUI() {
+        const secs = Math.max(0, Math.ceil(remainingMs / 1000));
+        const pct = Math.max(0, Math.min(100, (remainingMs / TOTAL_MS) * 100));
+        fill.style.width = pct + '%';
+
+        if (paused) {
+          badge.textContent = 'PAUSADO';
+          badge.classList.add('paused');
+          pauseBtn.textContent = 'Retomar redirecionamento automático';
+          status.textContent = 'Contagem pausada. Veja com calma o que tem no portal ou abra o Sorteio e o Estúdio abaixo.';
+        } else {
+          badge.textContent = secs > 0 ? `ABRINDO EM ${secs}s` : 'REDIRECIONANDO...';
+          badge.classList.remove('paused');
+          pauseBtn.textContent = 'Pausar redirecionamento automático';
+          status.textContent = 'Você vai entrar automaticamente em alguns segundos. Se quiser ver antes o que tem por lá ou usar o Sorteio e o Estúdio, pause a contagem abaixo.';
+        }
+      }
+
+      pauseBtn.addEventListener('click', function () {
+        paused = !paused;
+        lastTick = performance.now();
+        updateUI();
+      });
+
+      function tick(now) {
+        const dt = now - lastTick;
+        lastTick = now;
+
+        if (!paused) {
+          remainingMs -= dt;
+          if (remainingMs <= 0) {
+            remainingMs = 0;
+            updateUI();
+            window.location.href = TARGET_URL;
+            return;
+          }
+          updateUI();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      updateUI();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
